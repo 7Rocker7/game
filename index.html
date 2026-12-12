@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ptfs-host-mode" content="static" />
+  <title>PTFS World Flight Sim — NYC · Dubai · India</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>" />
+  <link rel="stylesheet" href="./css/sim.css" />
+</head>
+<body>
+  <div id="canvas-root"></div>
+
+  <!-- 1st-Person Cockpit Glass HUD Overlay (visible in COCKPIT view) -->
+  <canvas id="cockpit-hud" class="cockpit-hud" hidden></canvas>
+
+  <!-- PTFS Mouse Yoke Reticle (visible when Mouse Yoke [T] or drag is active) -->
+  <div id="mouse-yoke-overlay" class="mouse-yoke-overlay" hidden>
+    <div class="yoke-ring"></div>
+    <div class="yoke-dot" id="yoke-dot"></div>
+  </div>
+
+  <!-- Top Left PTFS Expandable Minimap & Ground Chart Radar -->
+  <aside class="radar-panel" id="radar-panel">
+    <div class="radar-top">
+      <span class="radar-caption" id="hud-region">NEW YORK CITY</span>
+      <div class="radar-btns">
+        <button class="mini-btn" id="btn-radar-zoom-in" title="Zoom In">+</button>
+        <button class="mini-btn" id="btn-radar-zoom-out" title="Zoom Out">-</button>
+        <button class="mini-btn" id="btn-radar-expand" title="Expand Map">⤢</button>
+      </div>
+    </div>
+    <canvas id="radar-canvas" width="170" height="170"></canvas>
+  </aside>
+
+  <!-- Top Center PTFS Sliding Compass & Landmark Callout -->
+  <header class="top-hud">
+    <div class="compass-bar">
+      <canvas id="compass-canvas" width="380" height="44"></canvas>
+      <div class="compass-meta">
+        <span id="hud-hdg-readout">HDG 090° E</span>
+        <span class="sep">·</span>
+        <span id="hud-aircraft" class="ac-tag">IndiGo A320neo</span>
+        <span class="sep">·</span>
+        <span id="hud-view-readout">VIEW: PLANE</span>
+      </div>
+    </div>
+    <div class="landmark-pill" id="hud-landmark">
+      Loading NYC, Dubai &amp; India airports and skylines…
+    </div>
+  </header>
+
+  <!-- Top Right Controls & Quick Menu -->
+  <div class="top-right-bar">
+    <button class="top-btn accent" id="btn-spawn">Hangar &amp; Map [M]</button>
+    <button class="top-btn" id="btn-connect">Connect / LAN</button>
+    <button class="top-btn" id="btn-sound">Sound: ON [N]</button>
+    <button class="top-btn" id="btn-fullscreen">Fullscreen [F]</button>
+  </div>
+
+  <!-- Alerts & Toasts -->
+  <div class="alert-pill" id="hud-alert" hidden>PULL UP — LOW ALTITUDE</div>
+  <div class="toast-pill" id="hud-toast" hidden>READY AT GATE</div>
+
+  <!-- Bottom Center PTFS Flight Kit Instrument Dock -->
+  <section class="flight-kit" id="flight-kit">
+    <div class="fk-gauges">
+      <div class="fk-box">
+        <span class="fk-lbl">AIRSPEED</span>
+        <span class="fk-val" id="hud-speed">0 kt</span>
+      </div>
+      <div class="fk-box">
+        <span class="fk-lbl">ALTITUDE</span>
+        <span class="fk-val" id="hud-alt">16 ft</span>
+        <span class="fk-sub" id="hud-alt-m">5 m</span>
+      </div>
+      <div class="fk-box">
+        <span class="fk-lbl">V/S FPM</span>
+        <span class="fk-val" id="hud-vs">0</span>
+      </div>
+      <div class="fk-box">
+        <span class="fk-lbl">ATTITUDE</span>
+        <span class="fk-sub" id="pill-pitch">P +0°</span>
+        <span class="fk-sub" id="pill-roll">R +0°</span>
+      </div>
+    </div>
+
+    <div class="fk-throttle">
+      <div class="thr-header">
+        <span>THROTTLE (DRAG OR W / S)</span>
+        <span id="hud-thr" class="thr-pct">0%</span>
+      </div>
+      <div class="thr-slider-wrap">
+        <div class="thr-track">
+          <div class="thr-idle-mark" title="0% Idle"></div>
+          <div class="thr-fill" id="thr-fill"></div>
+        </div>
+        <input type="range" id="thr-slider" class="thr-slider" min="-30" max="100" step="1" value="0" aria-label="Throttle Control" />
+      </div>
+      <div class="thr-btns">
+        <button class="fk-mini" id="btn-thr-rev" title="Reverse Thrust [S]">REV</button>
+        <button class="fk-mini" id="btn-thr-stop" title="Cut Throttle">0%</button>
+        <button class="fk-mini" id="btn-thr-taxi" title="Taxi Power">TAXI</button>
+        <button class="fk-mini" id="btn-thr-cruise" title="Cruise Power">70%</button>
+        <button class="fk-mini" id="btn-thr-max" title="Takeoff Power [W]">MAX</button>
+      </div>
+    </div>
+
+    <div class="fk-switches">
+      <button class="fk-btn active" id="btn-gear">GEAR: DOWN [G]</button>
+      <button class="fk-btn" id="btn-flaps">FLAPS: UP [Y/H]</button>
+      <button class="fk-btn" id="btn-pushback">PUSHBACK [P]</button>
+      <button class="fk-btn" id="btn-brake">BRAKE [B]</button>
+      <button class="fk-btn" id="btn-mouse-yoke">MOUSE YOKE [T]</button>
+      <button class="fk-btn" id="btn-view">VIEW: PLANE [V]</button>
+      <button class="fk-btn" id="btn-aircraft">NEXT PLANE [X]</button>
+      <button class="fk-btn" id="btn-reset">RESET [R]</button>
+    </div>
+
+    <div class="fk-status-row">
+      <span class="ctrl-pill mono" id="pill-state">AT KLBR GATE</span>
+      <span class="ctrl-pill mono wx-badge" id="pill-local-wx">CLEAR</span>
+      <button class="ctrl-pill btn-pill" id="btn-time">Day [O]</button>
+      <button class="ctrl-pill btn-pill" id="btn-weather">Wx: Zones [U]</button>
+      <button class="ctrl-pill btn-pill active" id="btn-stick-pad">Stick Pad</button>
+      <button class="ctrl-pill btn-pill" id="btn-keys-help">Keys [?]</button>
+      <span class="ctrl-pill src-pill" id="pill-src">
+        <span class="status-dot" id="src-dot"></span>
+        <span id="src-text">SRC: KEYBOARD</span>
+      </span>
+      <button class="ctrl-pill btn-pill" id="btn-zero">Zero M36 [Z]</button>
+      <button class="ctrl-pill btn-pill active" id="btn-kbd-demo">Keys Active</button>
+    </div>
+  </section>
+
+  <!-- Bottom Right Interactive Virtual Flight Stick Pad -->
+  <aside class="stick-pad" id="stick-pad">
+    <div class="stick-head">
+      <span>FLIGHT STICK</span>
+      <span class="stick-readout" id="stick-readout">P 0° · R 0°</span>
+    </div>
+    <div class="stick-zone" id="stick-zone">
+      <span class="stick-lbl top">DIVE</span>
+      <span class="stick-lbl bot">CLIMB</span>
+      <span class="stick-lbl lft">L</span>
+      <span class="stick-lbl rgt">R</span>
+      <div class="stick-cross-h"></div>
+      <div class="stick-cross-v"></div>
+      <div class="stick-puck" id="stick-puck"></div>
+    </div>
+    <div class="stick-actions">
+      <button class="fk-mini" id="btn-stick-level" title="Level Wings &amp; Pitch [Space]">LEVEL</button>
+      <button class="fk-mini" id="btn-stick-brake" title="Hold Wheel Brakes">HOLD BRK</button>
+    </div>
+  </aside>
+
+  <!-- Toggleable Keyboard & Flight Controls Guide Popover -->
+  <div class="keys-popover" id="keys-popover" hidden>
+    <div class="keys-pop-head">
+      <b>Flight Controls</b>
+      <button class="mini-btn" id="btn-close-keys" title="Close">✕</button>
+    </div>
+    <div class="keys-pop-grid">
+      <span><b>W / S</b> Throttle + Reverse</span>
+      <span><b>↑ / ↓</b> Climb / Dive Pitch</span>
+      <span><b>A / D / ← / →</b> Bank &amp; Steer</span>
+      <span><b>T</b> Mouse Yoke (or Drag Sky)</span>
+      <span><b>P</b> Gate Pushback</span>
+      <span><b>G</b> Landing Gear</span>
+      <span><b>Y / H</b> Flaps Step</span>
+      <span><b>B</b> Wheel Brake</span>
+      <span><b>V</b> Camera View</span>
+      <span><b>X</b> Next Plane</span>
+      <span><b>O</b> Day / Sunset / Night</span>
+      <span><b>U</b> Rain / Snow Zones</span>
+      <span><b>M</b> Hangar &amp; World Map</span>
+      <span><b>Space</b> Level Wings</span>
+    </div>
+  </div>
+
+  <!-- PTFS Hangar, Airports & Gates Modal -->
+  <div class="modal-backdrop" id="spawn-modal" hidden>
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div>
+          <h2>PTFS Hangar, Gates &amp; World Airports</h2>
+          <p>Choose your airline, fighter jet, or stealth bomber, then spawn at any Gate, Runway, or Airborne City.</p>
+        </div>
+        <button class="modal-close" id="btn-close-spawn" aria-label="Close">✕</button>
+      </div>
+      <div class="hangar-tabs" id="hangar-tabs">
+        <button class="tab-btn active" data-cat="ALL">All (15)</button>
+        <button class="tab-btn" data-cat="PASSENGER PLANE">Passenger Airlines</button>
+        <button class="tab-btn" data-cat="FIGHTER & MILITARY">Fighters &amp; Military</button>
+        <button class="tab-btn" data-cat="TRAINER & BIZJET">Trainer &amp; BizJet</button>
+      </div>
+      <div class="hangar-strip" id="hangar-strip"></div>
+      <div class="spawn-grid" id="spawn-grid"></div>
+    </div>
+  </div>
+
+  <!-- Samsung M36 & Multi-Device LAN Modal -->
+  <div class="modal-backdrop" id="connect-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>Connect Phone &amp; Other Devices</h2>
+          <p><code>localhost</code> only works on this Mac. Use the Wi-Fi LAN IP below from your Samsung M36 or other devices.</p>
+        </div>
+        <button class="modal-close" id="btn-close-modal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="connect-tabs">
+        <button class="tab-btn active" data-tab="wifi">M36 Controller (Wi-Fi)</button>
+        <button class="tab-btn" data-tab="devices">Other Devices (Sim)</button>
+        <button class="tab-btn" data-tab="usb">USB Cable (ADB)</button>
+      </div>
+
+      <div class="tab-panel" id="panel-wifi">
+        <div class="qr-row">
+          <div class="qr-box" id="qr-container"></div>
+          <div class="qr-info">
+            <div class="step-title">1. Gyro Mode (HTTPS — Tilt Phone)</div>
+            <code class="url-box" id="wifi-url-text">Loading…</code>
+            <p class="muted">Tap <b>Advanced → Proceed</b> once in Chrome on the M36 to enable motion sensors.</p>
+            <div class="step-title">2. Easy Touch-Stick Mode (Plain HTTP — Zero SSL Warning)</div>
+            <code class="url-box" id="wifi-http-url-text">Loading…</code>
+            <p class="muted">Opens immediately with no certificate warning; steer using the on-screen thumbstick &amp; throttle buttons.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-devices" hidden>
+        <div class="qr-row">
+          <div class="qr-box" id="qr-sim-container"></div>
+          <div class="qr-info">
+            <div class="step-title">Open the 3D Simulator on Another Device</div>
+            <p>On a phone, tablet, or second laptop on the same Wi-Fi, open:</p>
+            <code class="url-box" id="sim-lan-url-text">Loading…</code>
+            <div class="step-title">Or Mac Hostname URL</div>
+            <code class="url-box" id="sim-host-url-text">Loading…</code>
+            <p class="muted">If a router/hotspot isolates clients, use your Mac's mobile hotspot or USB cable mode.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-usb" hidden>
+        <div class="usb-box">
+          <div class="step-title">Wired USB Mode (Lowest Latency, Zero SSL Warning)</div>
+          <ol class="usb-steps">
+            <li>Enable <b>Developer Options → USB Debugging</b> on your Samsung M36 and plug it into your Mac via USB-C.</li>
+            <li>Click <b>Setup USB Reverse</b> below (or run <code>npm run usb</code> in terminal).</li>
+            <li>Open <code id="usb-url-text">http://localhost:3456/controller?transport=usb</code> in Chrome on the M36.</li>
+          </ol>
+          <div class="usb-actions">
+            <button class="action-btn" id="btn-usb-setup">Setup USB Reverse (ADB)</button>
+            <span class="usb-status" id="usb-status-text">Checking ADB…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/qrcode.min.js"></script>
+  <script src="./js/sound.js"></script>
+  <script src="./js/aircraft.js"></script>
+  <script src="./js/world.js"></script>
+  <script src="./js/living_world.js"></script>
+  <script src="./js/sim.js"></script>
+</body>
+</html>
