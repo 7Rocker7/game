@@ -62,74 +62,85 @@
   <div class="alert-pill" id="hud-alert" hidden>PULL UP — LOW ALTITUDE</div>
   <div class="toast-pill" id="hud-toast" hidden>READY AT GATE</div>
 
-  <!-- Bottom Center PTFS Flight Kit Instrument Dock -->
+  <!-- Bottom Left Compact PTFS Flight Instrument Dock -->
   <section class="flight-kit" id="flight-kit">
+    <div class="fk-topbar">
+      <div class="fk-meta-pills">
+        <span class="ctrl-pill mono" id="pill-state">AT KLBR GATE</span>
+        <span class="ctrl-pill mono wx-badge" id="pill-local-wx">DAY · CLEAR</span>
+        <span class="ctrl-pill src-pill" id="pill-src">
+          <span class="status-dot" id="src-dot"></span>
+          <span id="src-text">KB</span>
+        </span>
+      </div>
+      <div class="fk-head-btns">
+        <button class="mini-btn" id="btn-zero" title="Zero M36 Level [Z]" hidden>⌖</button>
+        <button class="mini-btn" id="btn-keys-help" title="Controls Guide [?]">?</button>
+        <button class="mini-btn" id="btn-kit-collapse" title="Minimize / Expand Dock">–</button>
+      </div>
+    </div>
+
     <div class="fk-gauges">
       <div class="fk-box">
-        <span class="fk-lbl">AIRSPEED</span>
+        <span class="fk-lbl">SPD</span>
         <span class="fk-val" id="hud-speed">0 kt</span>
       </div>
       <div class="fk-box">
-        <span class="fk-lbl">ALTITUDE</span>
+        <span class="fk-lbl">ALT <span class="fk-sub" id="hud-alt-m">5 m</span></span>
         <span class="fk-val" id="hud-alt">16 ft</span>
-        <span class="fk-sub" id="hud-alt-m">5 m</span>
       </div>
       <div class="fk-box">
-        <span class="fk-lbl">V/S FPM</span>
-        <span class="fk-val" id="hud-vs">0</span>
+        <span class="fk-lbl">V/S</span>
+        <span class="fk-val" id="hud-vs">+0</span>
       </div>
       <div class="fk-box">
-        <span class="fk-lbl">ATTITUDE</span>
-        <span class="fk-sub" id="pill-pitch">P +0°</span>
-        <span class="fk-sub" id="pill-roll">R +0°</span>
-      </div>
-    </div>
-
-    <div class="fk-throttle">
-      <div class="thr-header">
-        <span>THROTTLE (DRAG OR W / S)</span>
-        <span id="hud-thr" class="thr-pct">0%</span>
-      </div>
-      <div class="thr-slider-wrap">
-        <div class="thr-track">
-          <div class="thr-idle-mark" title="0% Idle"></div>
-          <div class="thr-fill" id="thr-fill"></div>
+        <span class="fk-lbl">ATT</span>
+        <div class="fk-att-row">
+          <span class="fk-sub" id="pill-pitch">P +0°</span>
+          <span class="fk-sub" id="pill-roll">R +0°</span>
         </div>
-        <input type="range" id="thr-slider" class="thr-slider" min="-30" max="100" step="1" value="0" aria-label="Throttle Control" />
-      </div>
-      <div class="thr-btns">
-        <button class="fk-mini" id="btn-thr-rev" title="Reverse Thrust [S]">REV</button>
-        <button class="fk-mini" id="btn-thr-stop" title="Cut Throttle">0%</button>
-        <button class="fk-mini" id="btn-thr-taxi" title="Taxi Power">TAXI</button>
-        <button class="fk-mini" id="btn-thr-cruise" title="Cruise Power">70%</button>
-        <button class="fk-mini" id="btn-thr-max" title="Takeoff Power [W]">MAX</button>
       </div>
     </div>
 
-    <div class="fk-switches">
-      <button class="fk-btn active" id="btn-gear">GEAR: DOWN [G]</button>
-      <button class="fk-btn" id="btn-flaps">FLAPS: UP [Y/H]</button>
-      <button class="fk-btn" id="btn-pushback">PUSHBACK [P]</button>
-      <button class="fk-btn" id="btn-brake">BRAKE [B]</button>
-      <button class="fk-btn" id="btn-mouse-yoke">MOUSE YOKE [T]</button>
-      <button class="fk-btn" id="btn-view">VIEW: PLANE [V]</button>
-      <button class="fk-btn" id="btn-aircraft">NEXT PLANE [X]</button>
-      <button class="fk-btn" id="btn-reset">RESET [R]</button>
-    </div>
+    <div class="fk-body">
+      <div class="fk-throttle">
+        <div class="thr-header">
+          <span>THR [W/S]</span>
+          <span id="hud-thr" class="thr-pct">0%</span>
+        </div>
+        <div class="thr-slider-wrap">
+          <div class="thr-track">
+            <div class="thr-idle-mark" title="0% Idle"></div>
+            <div class="thr-fill" id="thr-fill"></div>
+          </div>
+          <input type="range" id="thr-slider" class="thr-slider" min="-30" max="100" step="1" value="0" aria-label="Throttle Control" />
+        </div>
+        <div class="thr-btns">
+          <button class="fk-mini" id="btn-thr-rev" title="Reverse Thrust [S]">REV</button>
+          <button class="fk-mini" id="btn-thr-stop" title="Cut Throttle">0%</button>
+          <button class="fk-mini" id="btn-thr-taxi" title="Taxi Power">TAXI</button>
+          <button class="fk-mini" id="btn-thr-cruise" title="Cruise Power">70%</button>
+          <button class="fk-mini" id="btn-thr-max" title="Takeoff Power [W]">MAX</button>
+        </div>
+      </div>
 
-    <div class="fk-status-row">
-      <span class="ctrl-pill mono" id="pill-state">AT KLBR GATE</span>
-      <span class="ctrl-pill mono wx-badge" id="pill-local-wx">CLEAR</span>
-      <button class="ctrl-pill btn-pill" id="btn-time">Day [O]</button>
-      <button class="ctrl-pill btn-pill" id="btn-weather">Wx: Zones [U]</button>
-      <button class="ctrl-pill btn-pill active" id="btn-stick-pad">Stick Pad</button>
-      <button class="ctrl-pill btn-pill" id="btn-keys-help">Keys [?]</button>
-      <span class="ctrl-pill src-pill" id="pill-src">
-        <span class="status-dot" id="src-dot"></span>
-        <span id="src-text">SRC: KEYBOARD</span>
-      </span>
-      <button class="ctrl-pill btn-pill" id="btn-zero">Zero M36 [Z]</button>
-      <button class="ctrl-pill btn-pill active" id="btn-kbd-demo">Keys Active</button>
+      <div class="fk-switches">
+        <button class="fk-btn active" id="btn-gear">GEAR: DN [G]</button>
+        <button class="fk-btn" id="btn-flaps">FLAP: UP [Y]</button>
+        <button class="fk-btn" id="btn-pushback">PUSH [P]</button>
+        <button class="fk-btn" id="btn-brake">BRK [B]</button>
+        <button class="fk-btn" id="btn-mouse-yoke">YOKE [T]</button>
+        <button class="fk-btn" id="btn-view">VIEW: PLN [V]</button>
+        <button class="fk-btn" id="btn-aircraft">PLANE [X]</button>
+        <button class="fk-btn" id="btn-reset">RESET [R]</button>
+      </div>
+
+      <div class="fk-status-row">
+        <button class="ctrl-pill btn-pill" id="btn-time">Day [O]</button>
+        <button class="ctrl-pill btn-pill" id="btn-weather">Wx: Zones [U]</button>
+        <button class="ctrl-pill btn-pill active" id="btn-stick-pad">Stick</button>
+        <button class="ctrl-pill btn-pill active" id="btn-kbd-demo">Keys ON</button>
+      </div>
     </div>
   </section>
 

@@ -55,6 +55,8 @@
   const btnZero = document.getElementById('btn-zero');
   const btnReset = document.getElementById('btn-reset');
   const btnFullscreen = document.getElementById('btn-fullscreen');
+  const flightKit = document.getElementById('flight-kit');
+  const btnKitCollapse = document.getElementById('btn-kit-collapse');
 
   const radarPanel = document.getElementById('radar-panel');
   const radarCanvas = document.getElementById('radar-canvas');
@@ -628,9 +630,11 @@
     pos: new THREE.Vector3(-40, 210, 560),
     heading: 0.16,
     pitch: 0,
+    gamma: 0,
     roll: 0,
     speedKt: 0,
     targetThrottlePct: 0, // -30 (REV) to +100 (MAX)
+    spoolPct: 0,
     gearDown: true,
     flapStep: 0,
     pushback: false,
@@ -690,6 +694,7 @@
     flight.pos.set(sp.x, sp.isAir ? sp.yElev : sp.yElev + gOff, sp.z);
     flight.heading = (sp.hdgDeg * Math.PI) / 180;
     flight.pitch = 0;
+    flight.gamma = 0;
     flight.roll = 0;
     flight.pushback = false;
     flight.verticalSpeedMps = 0;
@@ -701,6 +706,7 @@
       flight.gearDown = false;
       flight.flapStep = 0;
       flight.targetThrottlePct = 68;
+      flight.spoolPct = 68;
       flight.speedKt = activeRig ? activeRig.meta.cruiseKt : 225;
     } else {
       flight.onGround = true;
@@ -708,6 +714,7 @@
       flight.flapStep = sp.isGate ? 0 : 1;
       flight.speedKt = 0;
       flight.targetThrottlePct = 0;
+      flight.spoolPct = 0;
     }
     syncButtons();
     resetTrails(flight.pos);
@@ -766,7 +773,8 @@
     phoneTransport: 'wifi',
     phonePitchDeg: 0,
     phoneRollDeg: 0,
-    phoneThrottlePct: 65,
+    phoneThrottlePct: 0,
+    lastPhoneThrottlePct: null,
     phoneBrake: false,
     lastPhoneTime: 0,
     kbdEnabled: true,
@@ -800,6 +808,7 @@
         const msg = JSON.parse(ev.data);
         if (msg.type === 'controller_status') {
           input.phoneConnected = Boolean(msg.connected);
+          if (!input.phoneConnected) input.lastPhoneThrottlePct = null;
           if (msg.controllers && msg.controllers[0]) {
             input.phoneTransport = msg.controllers[0].transport || 'wifi';
           }
@@ -810,8 +819,19 @@
           input.phonePitchDeg = Number(msg.pitch) || 0;
           input.phoneRollDeg = Number(msg.roll) || 0;
           input.phoneBrake = Boolean(msg.brake);
-          if (msg.throttlePct !== undefined) input.phoneThrottlePct = Number(msg.throttlePct);
-          else if (msg.throttle !== undefined) input.phoneThrottlePct = (Number(msg.throttle) / 180) * 100;
+          if (msg.throttlePct !== undefined) {
+            const nextThr = Math.max(-30, Math.min(100, Number(msg.throttlePct) || 0));
+            if (input.lastPhoneThrottlePct !== null && nextThr !== input.lastPhoneThrottlePct) {
+              if (nextThr > 0) flight.pushback = false;
+              flight.targetThrottlePct = flight.onGround ? nextThr : Math.max(0, nextThr);
+              syncButtons();
+            }
+            input.lastPhoneThrottlePct = nextThr;
+            input.phoneThrottlePct = nextThr;
+          } else if (msg.throttle !== undefined) {
+            input.phoneThrottlePct = (Number(msg.throttle) / 180) * 100;
+            flight.targetThrottlePct = input.phoneThrottlePct;
+          }
           input.lastPhoneTime = performance.now();
           updateSourceBadge();
         } else if (msg.type === 'cmd') {
@@ -820,6 +840,22 @@
           else if (msg.action === 'gear') toggleGear();
           else if (msg.action === 'flaps') stepFlaps(1);
           else if (msg.action === 'aircraft') selectAircraft(aircraftIndex + 1);
+          else if (msg.action === 'pushback') {
+            togglePushback();
+            if (flight.pushback) {
+              input.phoneThrottlePct = 0;
+              input.lastPhoneThrottlePct = 0;
+            }
+          } else if (msg.action === 'time') cycleTimeMode();
+          else if (msg.action === 'weather') cycleWeatherMode();
+          else if (msg.action === 'throttle') {
+            const nextThr = Math.max(-30, Math.min(100, Number(msg.value) || 0));
+            input.phoneThrottlePct = nextThr;
+            input.lastPhoneThrottlePct = nextThr;
+            if (nextThr > 0) flight.pushback = false;
+            flight.targetThrottlePct = flight.onGround ? nextThr : Math.max(0, nextThr);
+            syncButtons();
+          }
         }
       } catch {
         // ignore
@@ -837,7 +873,12 @@
   function isPhoneControlling() {
     const connectedRecent = input.phoneConnected && performance.now() - input.lastPhoneTime < 3000;
     if (!connectedRecent) return false;
-    const kbdActiveRecent = input.codes.size > 0 || input.mouseDrag || input.mouseYokeOn || (performance.now() - input.lastKbdTime < 2200);
+    const kbdActiveRecent =
+      input.codes.size > 0 ||
+      input.mouseDrag ||
+      input.mouseYokeOn ||
+      input.stickDrag ||
+      (performance.now() - input.lastKbdTime < 2200);
     const phoneTilted = Math.abs(input.phonePitchDeg) > 3.5 || Math.abs(input.phoneRollDeg) > 3.5 || input.phoneBrake;
     if (kbdActiveRecent && !phoneTilted) return false;
     return true;
@@ -846,13 +887,16 @@
   function updateSourceBadge() {
     if (isPhoneControlling()) {
       srcDot.className = 'status-dot phone';
-      srcText.textContent = `SRC: M36 ${input.phoneTransport.toUpperCase()}`;
+      srcText.textContent = `M36 ${input.phoneTransport.toUpperCase()}`;
+      if (btnZero && !IS_STATIC_SITE) btnZero.hidden = false;
     } else if (input.phoneConnected) {
       srcDot.className = 'status-dot phone';
-      srcText.textContent = 'SRC: KEYBOARD + M36';
+      srcText.textContent = 'KB+M36';
+      if (btnZero && !IS_STATIC_SITE) btnZero.hidden = false;
     } else {
       srcDot.className = 'status-dot';
-      srcText.textContent = input.mouseYokeOn ? 'SRC: MOUSE YOKE' : 'SRC: KEYBOARD';
+      srcText.textContent = input.mouseYokeOn ? 'YOKE' : 'KB';
+      if (btnZero) btnZero.hidden = true;
     }
   }
 
@@ -934,13 +978,14 @@
   }
 
   function syncButtons() {
-    btnGear.textContent = `GEAR: ${flight.gearDown ? 'DOWN' : 'UP'} [G]`;
+    btnGear.textContent = `GEAR: ${flight.gearDown ? 'DN' : 'UP'} [G]`;
     btnGear.classList.toggle('active', flight.gearDown);
-    btnFlaps.textContent = `FLAPS: ${FLAP_STEPS[flight.flapStep].label} [Y/H]`;
+    const flapShort = flight.flapStep === 0 ? 'UP' : flight.flapStep === 1 ? '15°' : '30°';
+    btnFlaps.textContent = `FLAP: ${flapShort} [Y]`;
     btnFlaps.classList.toggle('active', flight.flapStep > 0);
-    btnPushback.textContent = `PUSHBACK: ${flight.pushback ? 'ON' : 'OFF'} [P]`;
+    btnPushback.textContent = `PUSH${flight.pushback ? ':ON' : ''} [P]`;
     btnPushback.classList.toggle('warn', flight.pushback);
-    btnMouseYoke.textContent = `MOUSE YOKE: ${input.mouseYokeOn ? 'ON' : 'OFF'} [T]`;
+    btnMouseYoke.textContent = `YOKE${input.mouseYokeOn ? ':ON' : ''} [T]`;
     btnMouseYoke.classList.toggle('active', input.mouseYokeOn);
     mouseYokeOverlay.hidden = !(input.mouseYokeOn || input.mouseDrag);
     if (btnTime) {
@@ -987,7 +1032,7 @@
     viewIndex = (viewIndex + 1) % VIEWS.length;
     const v = VIEWS[viewIndex];
     hudViewReadout.textContent = `VIEW: ${v}`;
-    btnView.textContent = `VIEW: ${v} [V]`;
+    btnView.textContent = `VIEW:${v.slice(0, 3)} [V]`;
     cockpitHudCanvas.hidden = v !== 'COCKPIT';
     if (activeRig && activeRig.canopyMesh) {
       activeRig.canopyMesh.visible = v !== 'COCKPIT';
@@ -1091,7 +1136,7 @@
 
   function updateStickVisual(nx, ny) {
     if (!stickPuck) return;
-    const r = 42;
+    const r = 36;
     stickPuck.style.left = `calc(50% + ${nx * r}px)`;
     stickPuck.style.top = `calc(50% + ${ny * r}px)`;
     if (stickReadout) {
@@ -1238,10 +1283,16 @@
   });
   if (btnTime) btnTime.addEventListener('click', cycleTimeMode);
   if (btnWeather) btnWeather.addEventListener('click', cycleWeatherMode);
+  if (btnKitCollapse && flightKit) {
+    btnKitCollapse.addEventListener('click', () => {
+      const collapsed = flightKit.classList.toggle('collapsed');
+      btnKitCollapse.textContent = collapsed ? '+' : '–';
+    });
+  }
   btnKbdDemo.addEventListener('click', () => {
     input.kbdEnabled = !input.kbdEnabled;
     btnKbdDemo.classList.toggle('active', input.kbdEnabled);
-    btnKbdDemo.textContent = input.kbdEnabled ? 'Keys Active' : 'Keys Paused';
+    btnKbdDemo.textContent = input.kbdEnabled ? 'Keys ON' : 'Keys OFF';
   });
 
   btnRadarZoomIn.addEventListener('click', () => { radarRangeMeters = Math.max(1200, radarRangeMeters * 0.72); });
@@ -1644,7 +1695,6 @@
     if (activePhone) {
       cmdPitchDeg = input.phonePitchDeg;
       cmdRollDeg = input.phoneRollDeg;
-      flight.targetThrottlePct = input.phoneThrottlePct;
       if (input.phoneBrake) braking = true;
     } else if (input.kbdEnabled) {
       // PTFS Standard: W / E / + = Throttle Up; S / Q / - = Throttle Down / Reverse Thrust
@@ -1691,67 +1741,113 @@
       }
     }
 
-    // 2) Ground (Gate / Taxiway / Runway) vs Airborne Physics
+    // 2) Aerodynamic Spool, Ground Rollout / Vr Rotation, & Energy Flight Physics
     const groundSurf = findGroundSurface(flight.pos.x, flight.pos.z);
     const runwayUnder = groundSurf?.runway || null;
     const gearOff = meta.gearOffset || 2.3;
     const groundDeckElev = groundSurf ? groundSurf.yElev + gearOff : 3.5;
     const liftoffSpeedKt = meta.minKt * flapCfg.liftBonus;
+    const isFighter = meta.category === 'FIGHTER & MILITARY';
+    const spoolRate = isFighter ? 3.2 : 1.75;
+    flight.spoolPct += (flight.targetThrottlePct - flight.spoolPct) * Math.min(1, spoolRate * dt);
+    const desiredGroundKt = (flight.spoolPct / 100) * meta.maxKt;
     const yawCmd = (cmdRollDeg / 45) * 0.5;
-    const desiredGroundKt = (flight.targetThrottlePct / 100) * meta.maxKt;
+    const stallKt = liftoffSpeedKt * 0.84;
 
     if (flight.onGround) {
       flight.roll += (0 - flight.roll) * Math.min(1, 10 * dt);
+      flight.gamma += (0 - flight.gamma) * Math.min(1, 10 * dt);
+      const surfGrip = groundSurf ? 1.0 : 0.72;
+
       if (flight.pushback) {
-        flight.speedKt = -9; // Reverse pushback speed
+        flight.speedKt += (-9.5 - flight.speedKt) * Math.min(1, 2.2 * dt);
       } else {
-        const accelRate = braking ? 3.5 : 0.85;
-        const targetKt = braking ? 0 : desiredGroundKt;
-        flight.speedKt += (targetKt - flight.speedKt) * Math.min(1, accelRate * dt);
-        if (Math.abs(flight.speedKt) < 0.4 && Math.abs(targetKt) < 1) flight.speedKt = 0;
+        const revGain = flight.spoolPct < 0 ? 1.45 : 1.0;
+        const thrustTargetKt = desiredGroundKt * surfGrip * revGain;
+        const accelRate = braking
+          ? (groundSurf ? 3.8 : 4.2)
+          : (flight.spoolPct < 0 ? 1.9 : isFighter ? 1.25 : 0.72) * surfGrip;
+        const targetKt = braking ? 0 : thrustTargetKt;
+        const maxAccelStep = (braking ? 75 : (isFighter ? 56 : 28)) * dt;
+        const rawDelta = (targetKt - flight.speedKt) * Math.min(1, accelRate * dt);
+        flight.speedKt += Math.max(-maxAccelStep, Math.min(maxAccelStep, rawDelta));
+        if (Math.abs(flight.speedKt) < 0.35 && Math.abs(targetKt) < 1) flight.speedKt = 0;
       }
 
-      if (Math.abs(flight.speedKt) > 0.5) {
+      if (Math.abs(flight.speedKt) > 0.4) {
         const dirSign = flight.speedKt >= 0 ? 1 : -1;
-        flight.heading += dirSign * (cmdRollDeg / 45) * 0.72 * Math.min(1, Math.abs(flight.speedKt) / 16) * dt;
+        const steerEff = Math.min(1, Math.abs(flight.speedKt) / 14) * (1 - 0.32 * Math.min(1, Math.abs(flight.speedKt) / 150));
+        flight.heading += dirSign * (cmdRollDeg / 45) * 0.78 * steerEff * dt;
       }
 
-      if (flight.speedKt >= liftoffSpeedKt && cmdPitchDeg > 4) {
+      const vrKt = liftoffSpeedKt * 0.78;
+      if (flight.speedKt >= vrKt) {
+        const rotFrac = Math.min(1, (flight.speedKt - vrKt) / Math.max(10, liftoffSpeedKt - vrKt));
+        const maxGroundPitchRad = ((10 + 4 * rotFrac) * Math.PI) / 180;
+        const reqPitchRad = Math.max(0, Math.min(maxGroundPitchRad, (cmdPitchDeg * Math.PI) / 180 * 0.6));
+        flight.pitch += (reqPitchRad - flight.pitch) * Math.min(1, 5.5 * dt);
+      } else {
+        flight.pitch += (0 - flight.pitch) * Math.min(1, 6.0 * dt);
+      }
+
+      if (flight.speedKt >= liftoffSpeedKt && flight.pitch > 0.055 && cmdPitchDeg > 2) {
         flight.onGround = false;
         flight.pushback = false;
-        flight.pitch = (cmdPitchDeg * Math.PI) / 180 * 0.5;
+        flight.gamma = flight.pitch * 0.65;
+        flight.pos.y = groundDeckElev + 0.35;
         showToast('AIRBORNE! PRESS [G] TO RETRACT GEAR');
       } else {
-        flight.pitch = flight.speedKt >= liftoffSpeedKt * 0.85
-          ? Math.max(0, (cmdPitchDeg * Math.PI) / 180 * 0.25)
-          : 0;
         flight.pos.y = groundDeckElev;
       }
 
-      if (!groundSurf && flight.pos.y > 4 && flight.speedKt < liftoffSpeedKt) {
+      if (!groundSurf && flight.pos.y > 4.2 && flight.speedKt < liftoffSpeedKt) {
         flight.onGround = false;
       }
     } else {
-      const targetPitchRad = (cmdPitchDeg * Math.PI) / 180;
-      const targetRollRad = (cmdRollDeg * Math.PI) / 180;
-      flight.pitch += (targetPitchRad - flight.pitch) * Math.min(1, 7.5 * dt);
-      flight.roll += (targetRollRad - flight.roll) * Math.min(1, 8.5 * dt);
+      const stallSeverity = flight.speedKt < stallKt
+        ? Math.min(1, (stallKt - flight.speedKt) / Math.max(15, stallKt * 0.45))
+        : 0;
+      const speedAuthority = Math.max(0.24, Math.min(1.08, flight.speedKt / Math.max(30, stallKt * 0.95)));
+      const pitchCtrlRate = (isFighter ? 7.8 : 4.8) * (0.45 + 0.55 * speedAuthority);
+      const rollCtrlRate = (isFighter ? 9.6 : 5.4) * (0.45 + 0.55 * speedAuthority);
 
-      const turnRate = Math.sin(flight.roll) * meta.turnFactor;
+      const targetPitchRad = ((cmdPitchDeg - stallSeverity * 12) * Math.PI) / 180;
+      const targetRollRad = (cmdRollDeg * Math.PI) / 180;
+      flight.pitch += (targetPitchRad - flight.pitch) * Math.min(1, pitchCtrlRate * dt);
+      flight.roll += (targetRollRad - flight.roll) * Math.min(1, rollCtrlRate * dt);
+
+      const agl = flight.pos.y - groundDeckElev;
+      const bankCos = Math.max(0.28, Math.cos(flight.roll));
+      const bankSinkRad = (1 - bankCos) * 0.14;
+      const liftAuthority = stallSeverity > 0 ? Math.max(0.22, 1 - stallSeverity * 0.85) : 1.0;
+      let desiredGamma = flight.pitch * liftAuthority - bankSinkRad - stallSeverity * 0.34;
+      if (agl > 0 && agl < 16 && desiredGamma < 0) {
+        desiredGamma *= (1 - 0.28 * (1 - agl / 16)); // Ground effect landing flare cushion
+      }
+      desiredGamma = Math.max(-0.95, Math.min(0.95, desiredGamma));
+      flight.gamma += (desiredGamma - flight.gamma) * Math.min(1, (isFighter ? 4.4 : 2.8) * dt);
+
+      const speedTurnScale = Math.max(0.65, Math.min(1.45, meta.cruiseKt / Math.max(45, flight.speedKt)));
+      const turnRate = Math.sin(flight.roll) * meta.turnFactor * (0.55 + 0.45 * speedTurnScale);
       flight.heading += turnRate * dt;
 
-      const minAirKt = meta.minKt * flapCfg.liftBonus;
-      const thrKt = Math.max(0, flight.targetThrottlePct / 100) * meta.maxKt * flapCfg.drag;
-      const brakeDrag = braking ? 0.75 : 1.0;
-      const desiredKt = Math.max(minAirKt, thrKt * brakeDrag - Math.sin(flight.pitch) * 34);
-      flight.speedKt += (desiredKt - flight.speedKt) * Math.min(1, 1.5 * dt);
+      const gearDrag = flight.gearDown ? 0.86 : 1.0;
+      const brakeDrag = braking ? 0.62 : 1.0; // Airbrake in flight
+      const bankDrag = 1 - Math.abs(Math.sin(flight.roll)) * 0.14;
+      const thrKt = Math.max(0, flight.spoolPct / 100) * meta.maxKt * flapCfg.drag * gearDrag * brakeDrag * bankDrag;
+      const glideBaseKt = stallKt * 0.72 * gearDrag * brakeDrag;
+      const climbDrainKt = Math.sin(flight.gamma) * (isFighter ? 46 : 36);
+      const equilibriumKt = Math.max(32, Math.max(glideBaseKt, thrKt) - climbDrainKt);
+      const aeroRate = flight.speedKt > equilibriumKt ? (braking ? 1.55 : 0.75) : (isFighter ? 1.45 : 0.95);
+      flight.speedKt += (equilibriumKt - flight.speedKt) * Math.min(1, aeroRate * dt);
     }
 
     const speedMps = flight.speedKt * 0.514444;
-    const cosP = Math.cos(flight.pitch);
-    const vx = Math.sin(flight.heading) * cosP * speedMps;
-    const vz = -Math.cos(flight.heading) * cosP * speedMps;
-    const vy = flight.onGround ? 0 : Math.sin(flight.pitch) * speedMps;
+    const pathPitch = flight.onGround ? 0 : flight.gamma;
+    const cosG = Math.cos(pathPitch);
+    const vx = Math.sin(flight.heading) * cosG * speedMps;
+    const vz = -Math.cos(flight.heading) * cosG * speedMps;
+    const vy = flight.onGround ? 0 : Math.sin(pathPitch) * speedMps;
     flight.verticalSpeedMps = vy;
 
     const prevY = flight.pos.y;
@@ -1759,15 +1855,24 @@
     flight.pos.y += vy * dt;
     flight.pos.z += vz * dt;
 
-    // Touchdown check
-    if (!flight.onGround && runwayUnder && flight.pos.y <= groundDeckElev + 1.2 && prevY >= groundDeckElev - 2.0) {
+    // Touchdown & Flare / Hard-Landing Bounce check (only when descending onto surface)
+    if (!flight.onGround && flight.verticalSpeedMps < -0.25 && (runwayUnder || groundSurf) && flight.pos.y <= groundDeckElev + 1.2 && prevY >= groundDeckElev - 2.0) {
       if (flight.gearDown) {
-        flight.onGround = true;
-        flight.pos.y = groundDeckElev;
-        flight.pitch = 0;
-        window.PTFSSound?.playTouchdown();
-        const fpm = Math.round(flight.verticalSpeedMps * 196.85);
-        showToast(`TOUCHDOWN · ${runwayUnder.airportCode} · ${fpm} fpm (${Math.abs(fpm) < 220 ? 'GREASED!' : 'SOLID!'})`);
+        const sinkFpm = Math.round(-flight.verticalSpeedMps * 196.85);
+        if (sinkFpm > 720) {
+          flight.pos.y = groundDeckElev + 1.35;
+          flight.gamma = Math.min(0.14, Math.abs(flight.gamma) * 0.35 + 0.04);
+          flight.speedKt *= 0.92;
+          window.PTFSSound?.playTouchdown();
+          showToast(`HARD LANDING (${-sinkFpm} fpm) — FLARE NOSE UP!`);
+        } else {
+          flight.onGround = true;
+          flight.pos.y = groundDeckElev;
+          flight.gamma = 0;
+          window.PTFSSound?.playTouchdown();
+          const loc = runwayUnder ? runwayUnder.airportCode : `${groundSurf.code} APRON`;
+          showToast(`TOUCHDOWN · ${loc} · ${-sinkFpm} fpm (${sinkFpm < 240 ? 'GREASED!' : 'SOLID!'})`);
+        }
       } else {
         hudAlert.textContent = 'GEAR UP! PRESS [G] TO LAND';
         hudAlert.hidden = false;
@@ -1778,6 +1883,9 @@
     if (!flight.gearDown && runwayUnder && flight.pos.y < groundDeckElev + 18) {
       lowWarn = true;
       hudAlert.textContent = 'GEAR UP! PRESS [G] TO LAND';
+    } else if (!flight.onGround && flight.speedKt < stallKt && (flight.pos.y - groundDeckElev) > 15) {
+      lowWarn = true;
+      hudAlert.textContent = 'STALL — NOSE DOWN / ADD POWER';
     } else if (lowWarn) {
       hudAlert.textContent = 'PULL UP — LOW ALTITUDE';
     }
@@ -1785,6 +1893,7 @@
     if (flight.pos.y < (groundSurf ? groundDeckElev : 6)) {
       flight.pos.y = groundSurf ? groundDeckElev : 6;
       if (flight.pitch < 0) flight.pitch *= 0.4;
+      if (flight.gamma < 0) flight.gamma = 0;
     }
 
     for (let i = 0; i < collidableBoxes.length; i++) {

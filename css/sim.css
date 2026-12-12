@@ -71,33 +71,34 @@ canvas {
 /* Top Left PTFS Minimap / Airport Chart */
 .radar-panel {
   position: fixed;
-  top: 12px;
-  left: 14px;
+  top: 10px;
+  left: 12px;
   z-index: 22;
-  background: rgba(10, 16, 28, 0.82);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  border-radius: 14px;
-  padding: 7px;
+  background: rgba(8, 13, 24, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 12px;
+  padding: 6px;
   backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
 .radar-panel.expanded #radar-canvas {
-  width: 300px;
-  height: 300px;
+  width: 268px;
+  height: 268px;
 }
 
 .radar-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .radar-caption {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #7dd3fc;
@@ -109,61 +110,67 @@ canvas {
 }
 
 .mini-btn {
-  background: rgba(30, 41, 59, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.26);
   color: #e2e8f0;
   border-radius: 5px;
-  width: 20px;
-  height: 20px;
-  font-size: 11px;
+  width: 19px;
+  height: 19px;
+  font-size: 10.5px;
   font-weight: 800;
   line-height: 1;
   cursor: pointer;
   padding: 0;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.mini-btn:hover {
+  background: rgba(51, 65, 85, 0.95);
+  border-color: #38bdf8;
 }
 
 #radar-canvas {
-  width: 162px;
-  height: 162px;
-  border-radius: 10px;
+  width: 136px;
+  height: 136px;
+  border-radius: 8px;
 }
 
 /* Top Center PTFS Sliding Compass */
 .top-hud {
   position: fixed;
-  top: 12px;
+  top: 10px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   z-index: 20;
   pointer-events: none;
 }
 
 .compass-bar {
-  background: rgba(10, 16, 28, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 14px;
-  padding: 4px 12px 6px;
+  background: rgba(8, 13, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 3px 10px 5px;
   backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
 #compass-canvas {
-  width: 360px;
-  height: 40px;
+  width: 320px;
+  height: 34px;
 }
 
 .compass-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 11px;
+  gap: 7px;
+  font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.04em;
   color: #e2e8f0;
@@ -261,78 +268,121 @@ canvas {
   to { opacity: 1; }
 }
 
-/* Bottom Center PTFS Flight Kit Instrument Dock */
+/* Bottom Left Compact PTFS Flight Instrument Dock */
 .flight-kit {
   position: fixed;
-  bottom: 12px;
-  left: 14px;
+  bottom: 10px;
+  left: 12px;
   z-index: 22;
-  background: rgba(10, 16, 28, 0.84);
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  border-radius: 16px;
-  padding: 10px 12px;
+  width: 316px;
+  max-width: calc(100vw - 24px);
+  background: rgba(8, 13, 24, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-top-color: rgba(56, 189, 248, 0.36);
+  border-radius: 13px;
+  padding: 7px 8px;
   backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-width: calc(100vw - 28px);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  gap: 5px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
 }
 
-.fk-gauges {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(76px, 1fr));
-  gap: 6px;
+.flight-kit.collapsed .fk-body {
+  display: none;
 }
 
-.fk-box {
-  background: rgba(30, 41, 59, 0.65);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  border-radius: 10px;
-  padding: 5px 8px;
-  text-align: center;
+.fk-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
 }
 
-.fk-lbl {
-  display: block;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  color: #94a3b8;
+.fk-meta-pills {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
 
-.fk-val {
-  display: block;
-  font-size: 15px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: #ffffff;
-  margin-top: 1px;
+.fk-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
 }
 
-.fk-sub {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 700;
-  color: #7dd3fc;
-  margin: 0 3px;
-  font-variant-numeric: tabular-nums;
-}
-
-.fk-throttle {
-  background: rgba(15, 23, 42, 0.75);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  border-radius: 10px;
-  padding: 6px 10px;
+.fk-body {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
+.fk-gauges {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.fk-box {
+  background: rgba(20, 29, 46, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 7px;
+  padding: 2px 4px;
+  text-align: center;
+}
+
+.fk-lbl {
+  display: block;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+.fk-val {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.fk-att-row {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  line-height: 1.15;
+}
+
+.fk-sub {
+  display: inline-block;
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #7dd3fc;
+  margin: 0 1px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.fk-throttle {
+  background: rgba(15, 23, 42, 0.68);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 8px;
+  padding: 4px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 .thr-header {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #cbd5e1;
@@ -350,7 +400,7 @@ canvas {
 .thr-slider-wrap {
   position: relative;
   width: 100%;
-  height: 18px;
+  height: 14px;
   display: flex;
   align-items: center;
 }
@@ -358,7 +408,7 @@ canvas {
 .thr-track {
   position: relative;
   width: 100%;
-  height: 10px;
+  height: 7px;
   border-radius: 999px;
   background: rgba(51, 65, 85, 0.85);
   overflow: hidden;
@@ -392,7 +442,7 @@ canvas {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 18px;
+  height: 14px;
   margin: 0;
   -webkit-appearance: none;
   appearance: none;
@@ -404,21 +454,21 @@ canvas {
 .thr-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 13px;
-  height: 16px;
-  border-radius: 4px;
+  width: 11px;
+  height: 13px;
+  border-radius: 3px;
   background: #f8fafc;
   border: 1.5px solid #0284c7;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.55);
 }
 
 .thr-slider::-moz-range-thumb {
-  width: 13px;
-  height: 16px;
-  border-radius: 4px;
+  width: 11px;
+  height: 13px;
+  border-radius: 3px;
   background: #f8fafc;
   border: 1.5px solid #0284c7;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.55);
 }
 
 .thr-slider-wrap:hover .thr-track {
@@ -428,16 +478,16 @@ canvas {
 .thr-btns {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 5px;
+  gap: 4px;
 }
 
 .fk-mini {
-  background: rgba(30, 41, 59, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.22);
   color: #e2e8f0;
-  border-radius: 7px;
-  padding: 4px 6px;
-  font-size: 10.5px;
+  border-radius: 6px;
+  padding: 3px 3px;
+  font-size: 9.5px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -448,24 +498,27 @@ canvas {
 
 .fk-switches {
   display: grid;
-  grid-template-columns: repeat(4, minmax(112px, 1fr));
-  gap: 5px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
 }
 
 .fk-btn {
-  background: rgba(30, 41, 59, 0.88);
-  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.22);
   color: #e2e8f0;
-  border-radius: 8px;
-  padding: 6px 8px;
-  font-size: 10.5px;
+  border-radius: 6px;
+  padding: 4px 3px;
+  font-size: 9px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .fk-btn:hover {
   background: rgba(51, 65, 85, 0.95);
+  border-color: rgba(148, 163, 184, 0.45);
 }
 
 .fk-btn.active {
@@ -481,23 +534,26 @@ canvas {
 }
 
 .fk-status-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
 }
 
 .ctrl-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 9px;
-  border-radius: 8px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 10.5px;
+  justify-content: center;
+  gap: 4px;
+  padding: 2.5px 6px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  font-size: 9px;
   font-weight: 700;
   color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ctrl-pill.mono {
@@ -553,20 +609,20 @@ canvas {
 /* Bottom-Right Virtual Flight Stick Pad */
 .stick-pad {
   position: fixed;
-  bottom: 12px;
-  right: 14px;
+  bottom: 10px;
+  right: 12px;
   z-index: 24;
-  width: 176px;
-  background: rgba(10, 16, 28, 0.86);
-  border: 1px solid rgba(56, 189, 248, 0.32);
-  border-radius: 16px;
-  padding: 9px 10px 10px;
+  width: 148px;
+  background: rgba(8, 13, 24, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 13px;
+  padding: 7px 8px 8px;
   backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+  gap: 6px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
 }
 
 .stick-head {
@@ -575,7 +631,7 @@ canvas {
   justify-content: space-between;
   align-items: center;
   gap: 4px;
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 800;
   letter-spacing: 0.05em;
   color: #7dd3fc;
@@ -589,8 +645,8 @@ canvas {
 
 .stick-zone {
   position: relative;
-  width: 124px;
-  height: 124px;
+  width: 104px;
+  height: 104px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.96) 100%);
   border: 1.5px solid rgba(148, 163, 184, 0.35);
@@ -638,13 +694,13 @@ canvas {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 34px;
-  height: 34px;
+  width: 26px;
+  height: 26px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #38bdf8, #0284c7);
   border: 2px solid #e0f2fe;
-  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.55);
+  box-shadow: 0 3px 10px rgba(56, 189, 248, 0.55);
   pointer-events: none;
 }
 
@@ -971,19 +1027,6 @@ canvas {
   .compass-meta .ac-tag { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
-@media (max-width: 1020px) {
-  .stick-pad {
-    bottom: auto;
-    top: 132px;
-    right: 14px;
-    width: 170px;
-  }
-  .stick-zone {
-    width: 112px;
-    height: 112px;
-  }
-}
-
 @media (max-width: 960px) {
   .radar-panel.expanded #radar-canvas { width: 215px; height: 215px; }
   .radar-panel.expanded { z-index: 35; }
@@ -992,6 +1035,18 @@ canvas {
 @media (max-width: 780px) {
   #radar-canvas { width: 108px; height: 108px; }
   .radar-panel.expanded #radar-canvas { width: 195px; height: 195px; }
-  .fk-switches { grid-template-columns: repeat(2, 1fr); }
   .qr-row { flex-direction: column; }
+}
+
+@media (max-width: 520px) {
+  .stick-pad {
+    bottom: auto;
+    top: 120px;
+    right: 12px;
+    width: 138px;
+  }
+  .stick-zone {
+    width: 96px;
+    height: 96px;
+  }
 }
