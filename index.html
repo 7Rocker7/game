@@ -46,13 +46,22 @@
       </div>
     </div>
     <div class="landmark-pill" id="hud-landmark">
-      Loading NYC, Dubai &amp; India airports and skylines…
+      Loading NYC, Dubai, Mumbai &amp; Hyderabad airports…
+    </div>
+    <div class="mission-hud" id="mission-hud" hidden>
+      <span class="mh-badge" id="mh-step">RING 1/6</span>
+      <span class="mh-title" id="mh-title">Hyderabad Tour</span>
+      <span class="mh-meta" id="mh-meta">420 m · 12s</span>
+      <button class="mini-btn" id="btn-mission-cancel" title="Cancel Mission">✕</button>
     </div>
   </header>
 
   <!-- Top Right Controls & Quick Menu -->
   <div class="top-right-bar">
+    <span class="coin-pill" id="hud-coins" title="Earned Pilot Coins">🪙 120</span>
+    <button class="top-btn gold" id="btn-missions">Missions [J]</button>
     <button class="top-btn accent" id="btn-spawn">Hangar &amp; Map [M]</button>
+    <button class="top-btn" id="btn-car-mode" title="Spawn or Respawn Detailed Driveable Car [K]">Drive Car [K]</button>
     <button class="top-btn" id="btn-connect">Connect / LAN</button>
     <button class="top-btn" id="btn-sound">Sound: ON [N]</button>
     <button class="top-btn" id="btn-fullscreen">Fullscreen [F]</button>
@@ -182,10 +191,31 @@
       <span><b>B</b> Wheel Brake</span>
       <span><b>V</b> Camera View</span>
       <span><b>X</b> Next Plane</span>
+      <span><b>K</b> Spawn / Respawn Car</span>
       <span><b>O</b> Day / Sunset / Night</span>
       <span><b>U</b> Rain / Snow Zones</span>
+      <span><b>J</b> Missions &amp; Coins</span>
       <span><b>M</b> Hangar &amp; World Map</span>
       <span><b>Space</b> Level Wings</span>
+    </div>
+  </div>
+
+  <!-- CrazyGames-Style Flight Career Missions Modal -->
+  <div class="modal-backdrop" id="missions-modal" hidden>
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div>
+          <h2>Flight Career Missions &amp; Challenges</h2>
+          <p>Complete Sky Ring circuits, Airport Hops, Monsoon Rescues &amp; Carrier Landings to earn Coins and unlock aircraft.</p>
+          <div class="career-stats">
+            <span class="career-pill" id="career-rank">Rank: Flight Cadet</span>
+            <span class="career-pill gold" id="career-coins">🪙 120 Coins</span>
+            <span class="career-pill" id="career-stars">★ 0 Stars</span>
+          </div>
+        </div>
+        <button class="modal-close" id="btn-close-missions" aria-label="Close">✕</button>
+      </div>
+      <div class="mission-grid" id="mission-grid"></div>
     </div>
   </div>
 
@@ -195,15 +225,20 @@
       <div class="modal-header">
         <div>
           <h2>PTFS Hangar, Gates &amp; World Airports</h2>
-          <p>Choose your airline, fighter jet, or stealth bomber, then spawn at any Gate, Runway, or Airborne City.</p>
+          <p>Unlock new airliners &amp; fighter jets with Coins, then spawn at NYC, Dubai, Mumbai, or Hyderabad (RGIA / DRDO / RCI / DPS Nadergul).</p>
         </div>
-        <button class="modal-close" id="btn-close-spawn" aria-label="Close">✕</button>
+        <div class="hangar-wallet">
+          <span class="career-pill gold" id="hangar-coins">🪙 120</span>
+          <button class="tab-btn" id="btn-sandbox-unlock" title="Unlock all 15 aircraft for free-flight">Sandbox All: OFF</button>
+          <button class="modal-close" id="btn-close-spawn" aria-label="Close">✕</button>
+        </div>
       </div>
       <div class="hangar-tabs" id="hangar-tabs">
-        <button class="tab-btn active" data-cat="ALL">All (15)</button>
+        <button class="tab-btn active" data-cat="ALL">All Planes (15)</button>
         <button class="tab-btn" data-cat="PASSENGER PLANE">Passenger Airlines</button>
         <button class="tab-btn" data-cat="FIGHTER & MILITARY">Fighters &amp; Military</button>
         <button class="tab-btn" data-cat="TRAINER & BIZJET">Trainer &amp; BizJet</button>
+        <button class="tab-btn" data-cat="CARS & GROUND">Cars &amp; Colonies (4)</button>
       </div>
       <div class="hangar-strip" id="hangar-strip"></div>
       <div class="spawn-grid" id="spawn-grid"></div>
@@ -276,8 +311,11 @@
   <script src="./vendor/qrcode.min.js"></script>
   <script src="./js/sound.js"></script>
   <script src="./js/aircraft.js"></script>
+  <script src="./js/india_scenery.js"></script>
   <script src="./js/world.js"></script>
+  <script src="./js/vehicles.js"></script>
   <script src="./js/living_world.js"></script>
+  <script src="./js/missions.js"></script>
   <script src="./js/sim.js"></script>
 </body>
 </html>

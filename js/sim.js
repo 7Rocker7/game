@@ -28,6 +28,7 @@
   const btnThrTaxi = document.getElementById('btn-thr-taxi');
   const btnThrCruise = document.getElementById('btn-thr-cruise');
   const btnThrMax = document.getElementById('btn-thr-max');
+  const btnCarMode = document.getElementById('btn-car-mode');
   const btnSpawn = document.getElementById('btn-spawn');
   const btnAircraft = document.getElementById('btn-aircraft');
   const btnConnect = document.getElementById('btn-connect');
@@ -57,6 +58,21 @@
   const btnFullscreen = document.getElementById('btn-fullscreen');
   const flightKit = document.getElementById('flight-kit');
   const btnKitCollapse = document.getElementById('btn-kit-collapse');
+  const hudCoins = document.getElementById('hud-coins');
+  const btnMissions = document.getElementById('btn-missions');
+  const missionsModal = document.getElementById('missions-modal');
+  const btnCloseMissions = document.getElementById('btn-close-missions');
+  const missionGrid = document.getElementById('mission-grid');
+  const careerRank = document.getElementById('career-rank');
+  const careerCoins = document.getElementById('career-coins');
+  const careerStars = document.getElementById('career-stars');
+  const missionHud = document.getElementById('mission-hud');
+  const mhStep = document.getElementById('mh-step');
+  const mhTitle = document.getElementById('mh-title');
+  const mhMeta = document.getElementById('mh-meta');
+  const btnMissionCancel = document.getElementById('btn-mission-cancel');
+  const hangarCoins = document.getElementById('hangar-coins');
+  const btnSandboxUnlock = document.getElementById('btn-sandbox-unlock');
 
   const radarPanel = document.getElementById('radar-panel');
   const radarCanvas = document.getElementById('radar-canvas');
@@ -272,6 +288,7 @@
 
   const worldState = window.PTFSWorld.buildWorld(scene, STYLE_MATS);
   const livingState = window.PTFSLivingWorld.buildLivingWorld(scene, worldState.runways);
+  let missionEngine = null;
 
   function buildHeroOneWTC(wx, wz) {
     const group = new THREE.Group();
@@ -330,6 +347,8 @@
   async function loadAllCities() {
     const wallBuckets = { glass: [], darkglass: [], artdeco: [], limestone: [], brick: [], steel: [] };
     const roofBuckets = [];
+    const lakeBuckets = [];
+    const roadBuckets = [];
     let builtOneWTC = false;
     let builtBurj = false;
     const spiredNames = new Set();
@@ -340,6 +359,7 @@
       nyc: 'lower_manhattan.json',
       dubai: 'dubai_downtown.json',
       india: 'india_mumbai.json',
+      hyderabad: 'india_hyderabad.json',
     };
     const results = await Promise.all(
       worldState.REGIONS.map(async (region) => {
@@ -348,22 +368,102 @@
             ? `./data/${REGION_DATA_FILES[region.id]}`
             : `/api/region/${region.id}`;
           const res = await fetch(url);
-          if (!res.ok) return { region, buildings: [] };
+          if (!res.ok) return { region, buildings: [], lakes: [], roads: [] };
           const data = await res.json();
-          return { region, buildings: data.buildings || [] };
+          return {
+            region,
+            buildings: data.buildings || [],
+            lakes: data.lakes || [],
+            roads: data.roads || [],
+          };
         } catch {
-          return { region, buildings: [] };
+          return { region, buildings: [], lakes: [], roads: [] };
         }
       })
     );
 
-    for (const { region, buildings } of results) {
+    const INDIA_STYLE_CYCLE = ['limestone', 'artdeco', 'limestone', 'brick', 'artdeco'];
+
+    for (const { region, buildings, lakes, roads } of results) {
       const ox = region.offsetX;
       const oz = region.offsetZ;
+
+      // Render OSM lakes (e.g., Hyderabad Deccan lakes)
+      for (const lk of lakes) {
+        if (!lk.p || lk.p.length < 3) continue;
+        try {
+          const sh = new THREE.Shape();
+          lk.p.forEach(([x, z], idx) => {
+            if (idx === 0) sh.moveTo(x + ox, -(z + oz));
+            else sh.lineTo(x + ox, -(z + oz));
+          });
+          sh.closePath();
+          const g = new THREE.ShapeGeometry(sh);
+          g.rotateX(-Math.PI / 2);
+          g.translate(0, 0.28, 0);
+          lakeBuckets.push(g);
+        } catch {
+          // ignore degenerate lake polygon
+        }
+      }
+
+      // Render OSM street roadmap (every street + satellite lane texture, smart 5m vertex merge for 60 FPS)
+      const roadSegmentsForRadar = [];
+      for (const rd of roads) {
+        if (!rd.p || rd.p.length < 2) continue;
+        const rw = rd.w || 10;
+        let prevX = rd.p[0][0];
+        let prevZ = rd.p[0][1];
+        for (let i = 1; i < rd.p.length; i++) {
+          const [x2, z2] = rd.p[i];
+          const dx = x2 - prevX;
+          const dz = z2 - prevZ;
+          const len = Math.hypot(dx, dz);
+          if (len < 5.5 && i < rd.p.length - 1) continue;
+          const mx = (prevX + x2) * 0.5;
+          const mz = (prevZ + z2) * 0.5;
+          prevX = x2;
+          prevZ = z2;
+          if (len < 2) continue;
+          if (region.id === 'hyderabad') {
+            if (mx > -3050 && mx < -750 && mz > 1130 && mz < 1600) continue; // Keep RGIA runways clean
+            if (Math.abs(mx - 2498) < 160 && Math.abs(mz + 2858) < 520) continue; // Keep VNDG strip clean
+          }
+          const segGeo = new THREE.PlaneGeometry(rw, len + rw * 0.42);
+          segGeo.rotateX(-Math.PI / 2);
+          const uv = segGeo.attributes.uv;
+          if (uv) {
+            for (let k = 0; k < uv.count; k++) {
+              uv.setXY(k, uv.getX(k), uv.getY(k) * Math.max(1, len / 18));
+            }
+          }
+          segGeo.rotateY(Math.atan2(dx, dz));
+          segGeo.translate(mx + ox, 0.16, mz + oz);
+          roadBuckets.push(segGeo);
+          if (rw >= 7.5 || len >= 18) {
+            roadSegmentsForRadar.push({ x1: mx - dx * 0.5 + ox, z1: mz - dz * 0.5 + oz, x2: mx + dx * 0.5 + ox, z2: mz + dz * 0.5 + oz, w: rw });
+          }
+        }
+      }
+      if (roadSegmentsForRadar.length) {
+        worldState.radarRoads = [...(worldState.radarRoads || []), ...roadSegmentsForRadar];
+      }
+
       for (const b of buildings) {
         if (!b.p || b.p.length < 3) continue;
         const wcx = b.cx + ox;
         const wcz = b.cz + oz;
+
+        // Skip generic OSM boxes replaced by high-detail sculpted 3D hero monuments
+        if (region.id === 'india') {
+          if (b.n === 'Gateway of India - गेटवे ऑफ इंडिया' || b.n === 'Taj Mahal Palace Hotel') continue;
+          if (b.cx > 290 && b.cx < 400 && b.cz > -380 && b.cz < 80) continue; // Oval Maidan park
+        }
+        if (region.id === 'hyderabad') {
+          if (b.n === 'Delhi Public School' || b.n === 'Charminar' || b.n === 'International Departures Terminal') continue;
+          if (b.cx > -3100 && b.cx < -700 && b.cz > 960 && b.cz < 1620) continue; // RGIA runways/apron clear
+          if (Math.abs(b.cx - 2498) < 180 && Math.abs(b.cz + 2858) < 550) continue; // Nadergul Airfield strip clear
+        }
 
         if (b.n === 'One World Trade Center' && b.s === 'owtc') {
           if (!builtOneWTC) {
@@ -418,7 +518,15 @@
         }
         nonIdx.dispose();
 
-        const style = wallBuckets[b.s] ? b.s : 'limestone';
+        let styleKey = b.s;
+        if ((region.id === 'india' || region.id === 'hyderabad') && styleKey === 'brick') {
+          if (b.h > 78) styleKey = 'glass';
+          else {
+            const hash = Math.abs(Math.round(b.cx * 7 + b.cz * 13));
+            styleKey = INDIA_STYLE_CYCLE[hash % INDIA_STYLE_CYCLE.length];
+          }
+        }
+        const style = wallBuckets[styleKey] ? styleKey : 'limestone';
         if (wallPos.length > 0) {
           const wg = new THREE.BufferGeometry();
           wg.setAttribute('position', new THREE.Float32BufferAttribute(wallPos, 3));
@@ -447,7 +555,7 @@
         }
         collidableBoxes.push({ cx: wcx, cz: wcz, h: b.h, r: Math.min(maxR * 0.78, 45) });
 
-        if (b.n && !b.n.includes('undefined') && b.h >= 35) {
+        if (b.n && !b.n.includes('undefined') && b.h >= 30) {
           const key = `${region.id}:${b.n}`;
           const prev = bestByName.get(key);
           if (!prev || b.h > prev.h) {
@@ -455,6 +563,40 @@
           }
         }
       }
+    }
+
+    const mergedLakes = mergeBufferGeoms(lakeBuckets);
+    if (mergedLakes) {
+      const lakeMesh = new THREE.Mesh(
+        mergedLakes,
+        new THREE.MeshStandardMaterial({ color: 0x1d6896, roughness: 0.16, metalness: 0.25 })
+      );
+      lakeMesh.receiveShadow = true;
+      scene.add(lakeMesh);
+    }
+    const mergedRoads = mergeBufferGeoms(roadBuckets);
+    if (mergedRoads) {
+      const rc = document.createElement('canvas');
+      rc.width = 128; rc.height = 128;
+      const rctx = rc.getContext('2d');
+      rctx.fillStyle = '#2b323d';
+      rctx.fillRect(0, 0, 128, 128);
+      rctx.fillStyle = 'rgba(241, 245, 249, 0.72)';
+      rctx.fillRect(4, 0, 3, 128);
+      rctx.fillRect(121, 0, 3, 128);
+      rctx.fillStyle = '#facc15';
+      rctx.fillRect(62, 10, 4, 46);
+      rctx.fillRect(62, 74, 4, 46);
+      const rtex = new THREE.CanvasTexture(rc);
+      rtex.wrapS = THREE.ClampToEdgeWrapping;
+      rtex.wrapT = THREE.RepeatWrapping;
+      rtex.encoding = THREE.sRGBEncoding;
+      const roadMesh = new THREE.Mesh(
+        mergedRoads,
+        new THREE.MeshStandardMaterial({ map: rtex, roughness: 0.9 })
+      );
+      roadMesh.receiveShadow = true;
+      scene.add(roadMesh);
     }
 
     for (const [style, list] of Object.entries(wallBuckets)) {
@@ -561,9 +703,17 @@
   let prevCamInit = false;
   let aircraftIndex = 0;
   let activeRig = null;
+  let carIndex = 0;
+  let activeCarRig = null;
+  let carSteerRad = 0;
 
   function selectAircraft(idx) {
+    flight.vehicleMode = 'plane';
     aircraftIndex = (idx + window.PTFSAircraft.CATALOG.length) % window.PTFSAircraft.CATALOG.length;
+    if (activeCarRig) {
+      aircraftRoot.remove(activeCarRig.group);
+      activeCarRig = null;
+    }
     if (activeRig) aircraftRoot.remove(activeRig.group);
     activeRig = window.PTFSAircraft.createAircraftRig(window.PTFSAircraft.CATALOG[aircraftIndex].id);
     if (activeRig.canopyMesh) activeRig.canopyMesh.visible = VIEWS[viewIndex] !== 'COCKPIT';
@@ -571,6 +721,7 @@
     const scZ = activeRig.group.scale.z || 1.5;
     landingLightGroup.position.set(0, 0, activeRig.meta.cockpitEye[2] * scZ - 1.2);
     hudAircraft.textContent = activeRig.meta.name;
+    if (btnCarMode) btnCarMode.textContent = 'Drive Car [K]';
 
     if (!flight.onGround) {
       flight.targetThrottlePct = 68;
@@ -581,6 +732,46 @@
       flight.pos.y = yBase + (activeRig.meta.gearOffset || 2.3);
     }
     showToast(`AIRCRAFT: ${activeRig.meta.name.toUpperCase()} (${activeRig.meta.badge})`);
+  }
+
+  function spawnCar(idx = carIndex, opts = {}) {
+    if (!window.PTFSVehicles) return;
+    const cat = window.PTFSVehicles.CAR_CATALOG;
+    carIndex = (idx + cat.length) % cat.length;
+    flight.vehicleMode = 'car';
+    if (activeRig) {
+      aircraftRoot.remove(activeRig.group);
+    }
+    if (activeCarRig) {
+      aircraftRoot.remove(activeCarRig.group);
+    }
+    activeCarRig = window.PTFSVehicles.createVehicleRig(cat[carIndex].id);
+    aircraftRoot.add(activeCarRig.group);
+    landingLightGroup.position.set(0, 0.85, -2.5);
+
+    if (opts.preset) {
+      flight.pos.set(opts.preset.x, opts.preset.yElev ?? 0.28, opts.preset.z);
+      flight.heading = ((opts.preset.hdgDeg || 0) * Math.PI) / 180;
+    } else {
+      const surf = findGroundSurface(flight.pos.x, flight.pos.z);
+      flight.pos.y = surf ? surf.yElev : 0.28;
+    }
+    flight.pitch = 0;
+    flight.gamma = 0;
+    flight.roll = 0;
+    flight.speedKt = 0;
+    flight.targetThrottlePct = 0;
+    flight.spoolPct = 0;
+    flight.pushback = false;
+    flight.onGround = true;
+    flight.verticalSpeedMps = 0;
+    carSteerRad = 0;
+
+    hudAircraft.textContent = `${activeCarRig.meta.name} · CAR`;
+    if (btnCarMode) btnCarMode.textContent = 'Respawn Car [K]';
+    syncButtons();
+    resetTrails(flight.pos);
+    showToast(`RESPAWNED CAR: ${activeCarRig.meta.name.toUpperCase()} — [W/S] DRIVE · [A/D] STEER · [K] RESPAWN · [X] FLY`);
   }
 
   const TRAIL_LEN = 80;
@@ -635,6 +826,7 @@
     speedKt: 0,
     targetThrottlePct: 0, // -30 (REV) to +100 (MAX)
     spoolPct: 0,
+    vehicleMode: 'plane', // 'plane' | 'car'
     gearDown: true,
     flapStep: 0,
     pushback: false,
@@ -682,6 +874,21 @@
       name: 'India · Marine Drive & Taj Mahal', desc: 'Airborne off Mumbai coastline with Taj Mahal & Sea Link',
       x: -7150, yElev: 240, z: -550, hdgDeg: 78,
     },
+    {
+      tag: 'HYDERABAD', isGate: false, isAir: true,
+      name: 'Hyderabad · RGIA, RCI, DRDO & DPS Nadergul', desc: 'Airborne over RGIA facing RCI Township, DPS Nadergul & DRDO Kanchanbagh',
+      x: -14300, yElev: 185, z: 360, hdgDeg: 74,
+    },
+    {
+      tag: 'HYDERABAD', isGate: false, isAir: true,
+      name: 'Hyderabad · DPS Nadergul & RCI Corridor', desc: 'Low pass directly over DPS Nadergul Campus, lakes & RCI Vignyanakancha',
+      x: -11310, yElev: 120, z: -20, hdgDeg: 280,
+    },
+    {
+      tag: 'HYDERABAD', isGate: false, isAir: true,
+      name: 'Hyderabad · Charminar & Hussain Sagar', desc: 'Airborne between Hussain Sagar Buddha Statue, Durgam Bridge & Charminar',
+      x: -13500, yElev: 195, z: -2950, hdgDeg: 175,
+    },
   ];
 
   let activeSpawnIndex = 0;
@@ -689,6 +896,7 @@
 
   function spawnAtPreset(idx) {
     activeSpawnIndex = idx;
+    if (flight.vehicleMode === 'car') selectAircraft(aircraftIndex);
     const sp = SPAWN_PRESETS[idx] || SPAWN_PRESETS[0];
     const gOff = activeRig ? (activeRig.meta.gearOffset || 2.3) : 2.3;
     flight.pos.set(sp.x, sp.isAir ? sp.yElev : sp.yElev + gOff, sp.z);
@@ -727,14 +935,184 @@
     );
   }
 
+  function cycleNextUnlockedAircraft() {
+    const cat = window.PTFSAircraft.CATALOG;
+    for (let step = 1; step <= cat.length; step++) {
+      const idx = (aircraftIndex + step) % cat.length;
+      if (!missionEngine || missionEngine.isPlaneUnlocked(cat[idx])) {
+        selectAircraft(idx);
+        return;
+      }
+    }
+    selectAircraft(aircraftIndex + 1);
+  }
+
+  function refreshCareerUI() {
+    if (!missionEngine) return;
+    const c = missionEngine.getCareer();
+    if (hudCoins) hudCoins.textContent = `🪙 ${c.coins}`;
+    if (hangarCoins) hangarCoins.textContent = `🪙 ${c.coins}`;
+    if (careerCoins) careerCoins.textContent = `🪙 ${c.coins} Coins`;
+    if (careerStars) careerStars.textContent = `★ ${c.stars} Stars`;
+    if (careerRank) careerRank.textContent = `Rank: ${missionEngine.getRank()}`;
+    if (btnSandboxUnlock) {
+      btnSandboxUnlock.textContent = `Sandbox All: ${c.sandboxAll ? 'ON' : 'OFF'}`;
+      btnSandboxUnlock.classList.toggle('active', c.sandboxAll);
+    }
+  }
+
+  function spawnForMission(m) {
+    if (m.weatherMode) {
+      const wIdx = WEATHER_MODES.indexOf(m.weatherMode);
+      if (wIdx >= 0) weatherModeIdx = wIdx;
+    }
+    const gOff = activeRig ? (activeRig.meta.gearOffset || 2.3) : 2.3;
+    if (m.spawn.airportCode) {
+      const rwy = worldState.runways.find((r) => r.airportCode === m.spawn.airportCode);
+      if (rwy) {
+        flight.pos.set(rwy.spawnX, rwy.yElev + gOff, rwy.spawnZ);
+        flight.heading = (rwy.headingDeg * Math.PI) / 180;
+        flight.pitch = 0; flight.gamma = 0; flight.roll = 0;
+        flight.onGround = true; flight.gearDown = true; flight.flapStep = 1;
+        flight.speedKt = 0; flight.targetThrottlePct = 0; flight.spoolPct = 0;
+        flight.pushback = false;
+      }
+    } else {
+      flight.pos.set(m.spawn.x, m.spawn.y, m.spawn.z);
+      flight.heading = ((m.spawn.hdgDeg || 0) * Math.PI) / 180;
+      flight.pitch = 0; flight.gamma = 0; flight.roll = 0;
+      flight.onGround = false; flight.gearDown = false; flight.flapStep = 0;
+      flight.targetThrottlePct = 68; flight.spoolPct = 68;
+      flight.speedKt = m.spawn.speedKt || (activeRig ? activeRig.meta.cruiseKt : 210);
+      flight.pushback = false;
+    }
+    syncButtons();
+    resetTrails(flight.pos);
+    showToast(`MISSION STARTED: ${m.title.toUpperCase()}`);
+  }
+
+  if (window.PTFSMissions) {
+    missionEngine = window.PTFSMissions.createEngine(scene, {
+      onCareerChange: () => {
+        refreshCareerUI();
+        if (!spawnModal.hidden) renderSpawnModal();
+        if (missionsModal && !missionsModal.hidden) renderMissionsModal();
+      },
+      onMissionStart: (m) => {
+        spawnForMission(m);
+        if (missionsModal) missionsModal.hidden = true;
+      },
+      onMissionUpdate: (info) => {
+        if (!missionHud) return;
+        if (!info) {
+          missionHud.hidden = true;
+          return;
+        }
+        missionHud.hidden = false;
+        mhStep.textContent = `${info.step.type === 'land' ? 'LAND' : 'RING'} ${info.stepIndex + 1}/${info.totalSteps}`;
+        mhTitle.textContent = info.step.name;
+        mhMeta.textContent = `${info.distM} m · ${info.elapsedSec}s`;
+      },
+      onToast: (msg) => showToast(msg),
+    });
+  }
+
+  function renderMissionsModal() {
+    if (!missionGrid || !missionEngine) return;
+    refreshCareerUI();
+    const career = missionEngine.getCareer();
+    missionGrid.innerHTML = '';
+    for (const m of missionEngine.MISSIONS) {
+      const done = career.completedMissions[m.id];
+      const starsHtml = done
+        ? `${'★'.repeat(done.stars)}${'☆'.repeat(3 - done.stars)} · Best ${done.bestTimeSec}s`
+        : 'Not Completed';
+      const card = document.createElement('div');
+      card.className = 'mission-card';
+      card.innerHTML = `
+        <div>
+          <div class="mc-top">
+            <span class="mc-region">${m.region}</span>
+            <span class="mc-reward">+${m.rewardCoins} 🪙</span>
+          </div>
+          <div class="mc-title">${m.title}</div>
+          <div class="mc-desc">${m.desc}</div>
+        </div>
+        <div class="mc-foot">
+          <span class="mc-stars">${starsHtml}</span>
+          <button class="action-btn">START MISSION</button>
+        </div>
+      `;
+      card.querySelector('button').onclick = () => missionEngine.startMission(m.id);
+      missionGrid.appendChild(card);
+    }
+  }
+
   function renderSpawnModal() {
+    refreshCareerUI();
     hangarStrip.innerHTML = '';
+
+    if (activeHangarCat === 'CARS & GROUND' && window.PTFSVehicles) {
+      window.PTFSVehicles.CAR_CATALOG.forEach((car, idx) => {
+        const unlocked = !missionEngine || missionEngine.isPlaneUnlocked(car);
+        const isCurrent = flight.vehicleMode === 'car' && idx === carIndex;
+        const btn = document.createElement('button');
+        btn.className = 'plane-chip' + (isCurrent ? ' active' : '') + (unlocked ? '' : ' locked');
+        const statusText = isCurrent ? 'DRIVING' : unlocked ? (!car.price ? 'FREE' : 'OWNED') : `🔒 UNLOCK · ${car.price} 🪙`;
+        btn.innerHTML = `<span class="cat">${car.badge}</span><span class="pname">${car.name}</span><span class="pstatus">${statusText}</span>`;
+        btn.onclick = () => {
+          if (!unlocked && missionEngine) {
+            const res = missionEngine.unlockPlane(car);
+            if (!res.ok) {
+              showToast(`${res.reason} DRIVE / FLY RINGS TO EARN COINS`);
+              return;
+            }
+            showToast(`UNLOCKED ${car.name.toUpperCase()}!`);
+          }
+          spawnCar(idx, { dropHere: true });
+          renderSpawnModal();
+        };
+        hangarStrip.appendChild(btn);
+      });
+
+      spawnGrid.innerHTML = '';
+      (worldState.carSpawns || []).forEach((cs) => {
+        const card = document.createElement('button');
+        card.className = 'spawn-card';
+        card.innerHTML = `
+          <span class="tag">${cs.tag}</span>
+          <div class="name">${cs.name}</div>
+          <div class="desc">${cs.desc}</div>
+        `;
+        card.onclick = () => {
+          spawnCar(carIndex, { preset: cs });
+          spawnModal.hidden = true;
+        };
+        spawnGrid.appendChild(card);
+      });
+      return;
+    }
+
     window.PTFSAircraft.CATALOG.forEach((plane, idx) => {
       if (activeHangarCat !== 'ALL' && plane.category !== activeHangarCat) return;
+      const unlocked = !missionEngine || missionEngine.isPlaneUnlocked(plane);
       const btn = document.createElement('button');
-      btn.className = 'plane-chip' + (idx === aircraftIndex ? ' active' : '');
-      btn.innerHTML = `<span class="cat">${plane.badge}</span><span class="pname">${plane.name}</span>`;
+      btn.className = 'plane-chip' + (idx === aircraftIndex ? ' active' : '') + (unlocked ? '' : ' locked');
+      const statusText = idx === aircraftIndex
+        ? 'ACTIVE'
+        : unlocked
+        ? (!plane.price ? 'FREE' : 'OWNED')
+        : `🔒 UNLOCK · ${plane.price} 🪙`;
+      btn.innerHTML = `<span class="cat">${plane.badge}</span><span class="pname">${plane.name}</span><span class="pstatus">${statusText}</span>`;
       btn.onclick = () => {
+        if (!unlocked && missionEngine) {
+          const res = missionEngine.unlockPlane(plane);
+          if (!res.ok) {
+            showToast(`${res.reason} FLY MISSIONS [J] OR RINGS FOR COINS`);
+            return;
+          }
+          showToast(`UNLOCKED ${plane.name.toUpperCase()}!`);
+        }
         selectAircraft(idx);
         renderSpawnModal();
       };
@@ -1074,7 +1452,12 @@
 
     if (e.repeat) return;
     if (code === 'KeyV' || k === 'v') cycleView();
-    else if (code === 'KeyR' || k === 'r') spawnAtPreset(activeSpawnIndex);
+    else if (code === 'KeyR' || k === 'r') {
+      if (flight.vehicleMode === 'car') spawnCar(carIndex, { dropHere: true });
+      else spawnAtPreset(activeSpawnIndex);
+    } else if (code === 'KeyK' || k === 'k') {
+      spawnCar(carIndex, { dropHere: true });
+    }
     else if (code === 'KeyZ' || k === 'z') sendCommandToPhone('zero');
     else if (code === 'KeyF' || k === 'f') toggleFullscreen();
     else if (code === 'KeyG' || k === 'g') toggleGear();
@@ -1082,9 +1465,15 @@
     else if (code === 'KeyH' || k === 'h') stepFlaps(-1);
     else if (code === 'KeyC' || k === 'c') stepFlaps(flight.flapStep >= 2 ? -2 : 1);
     else if (code === 'KeyP' || k === 'p') togglePushback();
-    else if (code === 'KeyX' || k === 'x') selectAircraft(aircraftIndex + 1);
+    else if (code === 'KeyX' || k === 'x') cycleNextUnlockedAircraft();
     else if (code === 'KeyO' || k === 'o') cycleTimeMode();
     else if (code === 'KeyU' || k === 'u') cycleWeatherMode();
+    else if (code === 'KeyJ' || k === 'j') {
+      if (missionsModal) {
+        missionsModal.hidden = !missionsModal.hidden;
+        if (!missionsModal.hidden) renderMissionsModal();
+      }
+    }
     else if (code === 'KeyT' || k === 't') {
       input.mouseYokeOn = !input.mouseYokeOn;
       syncButtons();
@@ -1272,9 +1661,13 @@
   btnBrake.addEventListener('pointerleave', clearBrake);
   btnMouseYoke.addEventListener('click', () => { input.mouseYokeOn = !input.mouseYokeOn; syncButtons(); });
   btnView.addEventListener('click', cycleView);
-  btnAircraft.addEventListener('click', () => selectAircraft(aircraftIndex + 1));
+  btnAircraft.addEventListener('click', cycleNextUnlockedAircraft);
   btnZero.addEventListener('click', () => sendCommandToPhone('zero'));
-  btnReset.addEventListener('click', () => spawnAtPreset(activeSpawnIndex));
+  btnReset.addEventListener('click', () => {
+    if (flight.vehicleMode === 'car') spawnCar(carIndex, { dropHere: true });
+    else spawnAtPreset(activeSpawnIndex);
+  });
+  btnCarMode?.addEventListener('click', () => spawnCar(carIndex, { dropHere: true }));
   btnFullscreen.addEventListener('click', toggleFullscreen);
   btnSound.addEventListener('click', () => {
     const on = window.PTFSSound?.setEnabled(!window.PTFSSound.isEnabled());
@@ -1302,6 +1695,18 @@
   btnSpawn.addEventListener('click', () => { spawnModal.hidden = false; renderSpawnModal(); });
   btnCloseSpawn.addEventListener('click', () => { spawnModal.hidden = true; });
   spawnModal.addEventListener('click', (e) => { if (e.target === spawnModal) spawnModal.hidden = true; });
+  if (btnMissions && missionsModal) {
+    btnMissions.addEventListener('click', () => { missionsModal.hidden = false; renderMissionsModal(); });
+  }
+  if (btnCloseMissions && missionsModal) {
+    btnCloseMissions.addEventListener('click', () => { missionsModal.hidden = true; });
+  }
+  missionsModal?.addEventListener('click', (e) => { if (e.target === missionsModal) missionsModal.hidden = true; });
+  btnMissionCancel?.addEventListener('click', () => missionEngine?.cancelMission());
+  btnSandboxUnlock?.addEventListener('click', () => {
+    const on = missionEngine?.toggleSandboxUnlockAll();
+    showToast(on ? 'SANDBOX MODE ON — ALL 15 AIRCRAFT UNLOCKED!' : 'SANDBOX MODE OFF — EARN COINS TO UNLOCK');
+  });
 
   async function refreshConnectionInfo() {
     if (IS_STATIC_SITE) {
@@ -1393,6 +1798,7 @@
 
   function detectCurrentRegion() {
     if (flight.pos.x > 2900) return worldState.REGIONS[1];
+    if (flight.pos.x < -8200) return worldState.REGIONS[3];
     if (flight.pos.x < -3000) return worldState.REGIONS[2];
     return worldState.REGIONS[0];
   }
@@ -1523,6 +1929,24 @@
       }
     }
 
+    // Satellite Street Roadmap Overlay on Minimap GPS
+    if (worldState.radarRoads) {
+      rctx.strokeStyle = 'rgba(148, 163, 184, 0.34)';
+      rctx.lineWidth = 1.1;
+      rctx.beginPath();
+      for (let i = 0; i < worldState.radarRoads.length; i++) {
+        const rd = worldState.radarRoads[i];
+        const x1 = ((rd.x1 - flight.pos.x) / radarRangeMeters) * rMax;
+        const z1 = ((rd.z1 - flight.pos.z) / radarRangeMeters) * rMax;
+        if (Math.abs(x1) > rMax + 25 || Math.abs(z1) > rMax + 25) continue;
+        const x2 = ((rd.x2 - flight.pos.x) / radarRangeMeters) * rMax;
+        const z2 = ((rd.z2 - flight.pos.z) / radarRangeMeters) * rMax;
+        rctx.moveTo(x1, z1);
+        rctx.lineTo(x2, z2);
+      }
+      rctx.stroke();
+    }
+
     // Yellow taxiway lines on PTFS ground chart
     rctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
     rctx.lineWidth = 1.6;
@@ -1562,12 +1986,37 @@
 
     // Blue landmarks
     for (const lm of namedLandmarks) {
-      if (lm.h < 220 && !lm.name.includes('Taj') && !lm.name.includes('Burj') && !lm.name.includes('Statue')) continue;
+      const keepHero = lm.h >= 220 || /Taj|Burj|Statue|Gateway|DPS|Charminar|RGIA|RCI|DRDO|Hussain|Durgam|Nadergul/i.test(lm.name);
+      if (!keepHero) continue;
       const dx = ((lm.cx - flight.pos.x) / radarRangeMeters) * rMax;
       const dz = ((lm.cz - flight.pos.z) / radarRangeMeters) * rMax;
       if (Math.hypot(dx, dz) > rMax - 4) continue;
       rctx.fillStyle = '#38bdf8';
       rctx.fillRect(dx - 2, dz - 2, 4, 4);
+    }
+
+    // Active Mission Waypoint Beacon & Dashed Route Line
+    const mTarget = missionEngine?.getActiveTarget();
+    if (mTarget) {
+      let mdx = ((mTarget.x - flight.pos.x) / radarRangeMeters) * rMax;
+      let mdz = ((mTarget.z - flight.pos.z) / radarRangeMeters) * rMax;
+      const md = Math.hypot(mdx, mdz);
+      if (md > rMax - 6) {
+        mdx = (mdx / md) * (rMax - 6);
+        mdz = (mdz / md) * (rMax - 6);
+      }
+      rctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+      rctx.lineWidth = 1.4;
+      rctx.setLineDash([4, 3]);
+      rctx.beginPath();
+      rctx.moveTo(0, 0);
+      rctx.lineTo(mdx, mdz);
+      rctx.stroke();
+      rctx.setLineDash([]);
+      rctx.fillStyle = mTarget.type === 'land' ? '#22c55e' : '#facc15';
+      rctx.beginPath();
+      rctx.arc(mdx, mdz, 4.2, 0, Math.PI * 2);
+      rctx.fill();
     }
 
     // Red/Orange AI traffic
@@ -1741,20 +2190,52 @@
       }
     }
 
-    // 2) Aerodynamic Spool, Ground Rollout / Vr Rotation, & Energy Flight Physics
+    // 2) Vehicle Physics: Detailed Car Mode vs Aerodynamic Flight Mode
+    const isCarMode = flight.vehicleMode === 'car' && Boolean(activeCarRig);
+    const carMeta = isCarMode ? activeCarRig.meta : null;
     const groundSurf = findGroundSurface(flight.pos.x, flight.pos.z);
     const runwayUnder = groundSurf?.runway || null;
     const gearOff = meta.gearOffset || 2.3;
-    const groundDeckElev = groundSurf ? groundSurf.yElev + gearOff : 3.5;
+    const groundDeckElev = groundSurf ? groundSurf.yElev + (isCarMode ? 0 : gearOff) : (isCarMode ? 0.28 : 3.5);
     const liftoffSpeedKt = meta.minKt * flapCfg.liftBonus;
     const isFighter = meta.category === 'FIGHTER & MILITARY';
-    const spoolRate = isFighter ? 3.2 : 1.75;
+    const spoolRate = isCarMode ? 6.0 : isFighter ? 3.2 : 1.75;
     flight.spoolPct += (flight.targetThrottlePct - flight.spoolPct) * Math.min(1, spoolRate * dt);
-    const desiredGroundKt = (flight.spoolPct / 100) * meta.maxKt;
+    const desiredGroundKt = isCarMode ? 0 : (flight.spoolPct / 100) * meta.maxKt;
     const yawCmd = (cmdRollDeg / 45) * 0.5;
     const stallKt = liftoffSpeedKt * 0.84;
 
-    if (flight.onGround) {
+    if (isCarMode) {
+      flight.onGround = true;
+      flight.pushback = false;
+      flight.pitch = 0;
+      flight.gamma = 0;
+      flight.roll = 0;
+      if (hasKey(' ', 'Space')) braking = true;
+
+      const targetDriveKt = braking
+        ? 0
+        : flight.targetThrottlePct >= 0
+        ? (flight.targetThrottlePct / 100) * carMeta.maxKt
+        : (flight.targetThrottlePct / 30) * carMeta.revMaxKt;
+      const dv = targetDriveKt - flight.speedKt;
+      const carRate = braking ? 72 : Math.abs(dv) > 2 ? carMeta.accel * 1.4 : carMeta.accel;
+      const stepV = Math.max(-carRate * dt, Math.min(carRate * dt, dv));
+      flight.speedKt += stepV;
+      if (braking && Math.abs(flight.speedKt) < 1.0) {
+        flight.speedKt = 0;
+        flight.targetThrottlePct = 0;
+      }
+
+      const steerTarget = -(cmdRollDeg / 50) * 0.56;
+      carSteerRad += (steerTarget - carSteerRad) * Math.min(1, 10 * dt);
+      if (Math.abs(flight.speedKt) > 0.35) {
+        const revSign = flight.speedKt >= 0 ? 1 : -1;
+        const speedTurnGrip = Math.min(1, Math.abs(flight.speedKt) / 14) * (1 - 0.35 * Math.min(1, Math.abs(flight.speedKt) / carMeta.maxKt));
+        flight.heading -= revSign * carSteerRad * carMeta.turnRate * speedTurnGrip * dt;
+      }
+      flight.pos.y = groundDeckElev;
+    } else if (flight.onGround) {
       flight.roll += (0 - flight.roll) * Math.min(1, 10 * dt);
       flight.gamma += (0 - flight.gamma) * Math.min(1, 10 * dt);
       const surfGrip = groundSurf ? 1.0 : 0.72;
@@ -1890,8 +2371,8 @@
       hudAlert.textContent = 'PULL UP — LOW ALTITUDE';
     }
 
-    if (flight.pos.y < (groundSurf ? groundDeckElev : 6)) {
-      flight.pos.y = groundSurf ? groundDeckElev : 6;
+    if (flight.pos.y < (groundSurf ? groundDeckElev : (isCarMode ? 0.28 : 6))) {
+      flight.pos.y = groundSurf ? groundDeckElev : (isCarMode ? 0.28 : 6);
       if (flight.pitch < 0) flight.pitch *= 0.4;
       if (flight.gamma < 0) flight.gamma = 0;
     }
@@ -1901,28 +2382,40 @@
       const dx = flight.pos.x - b.cx;
       const dz = flight.pos.z - b.cz;
       const dist = Math.hypot(dx, dz);
-      const safeR = b.r + 8;
+      const safeR = b.r + (isCarMode ? 2.5 : 8);
       if (dist < safeR && flight.pos.y < b.h + 6) {
-        lowWarn = true;
-        hudAlert.textContent = 'BUILDING PROXIMITY — CLIMB!';
+        if (!isCarMode) {
+          lowWarn = true;
+          hudAlert.textContent = 'BUILDING PROXIMITY — CLIMB!';
+        }
         if (dist > 0.1) {
           const push = safeR - dist;
           flight.pos.x += (dx / dist) * push;
           flight.pos.z += (dz / dist) * push;
-        } else {
+          if (isCarMode) flight.speedKt *= 0.5;
+        } else if (!isCarMode) {
           flight.pos.y = b.h + 12;
         }
       }
     }
-    hudAlert.hidden = !lowWarn;
+    hudAlert.hidden = isCarMode || !lowWarn;
 
-    // 3) Update Aircraft Rig & Contrails & Sound
+    // 3) Update Aircraft OR Car Rig & Contrails & Sound
     aircraftRoot.position.copy(flight.pos);
     aircraftRoot.rotation.order = 'YXZ';
     aircraftRoot.rotation.set(flight.pitch, -flight.heading, -flight.roll);
     aircraftRoot.updateMatrixWorld(true);
 
-    if (activeRig) {
+    if (isCarMode && activeCarRig) {
+      activeCarRig.update({
+        dt,
+        speedKt: flight.speedKt,
+        steerRad: carSteerRad,
+        braking,
+        reversing: flight.speedKt < -0.5,
+        timeSec,
+      });
+    } else if (activeRig) {
       activeRig.update({
         dt,
         speedKt: Math.abs(flight.speedKt),
@@ -1937,14 +2430,14 @@
     }
 
     window.PTFSSound?.update({
-      throttleFrac: flight.targetThrottlePct / 100,
+      throttleFrac: isCarMode ? Math.min(0.6, Math.abs(flight.speedKt / 110) * 0.45) : flight.targetThrottlePct / 100,
       speedKt: Math.abs(flight.speedKt),
-      isProp: meta.id === 'skyhawk',
+      isProp: isCarMode || meta.id === 'skyhawk',
       onGround: flight.onGround,
       rainIntensity: currentRainIntensity,
     });
 
-    const showTrails = !flight.onGround && flight.speedKt > 65;
+    const showTrails = !isCarMode && !flight.onGround && flight.speedKt > 65;
     leftTrail.line.visible = showTrails;
     rightTrail.line.visible = showTrails;
     if (showTrails) {
@@ -1953,9 +2446,10 @@
       updateTrail(rightTrail, new THREE.Vector3(ro[0], ro[1], ro[2]).applyMatrix4(aircraftRoot.matrixWorld));
     }
 
-    // 4) Update World, Living World, Sky/Night/Atmosphere & Sun Shadow
+    // 4) Update World, Living World, Missions, Sky/Night/Atmosphere & Sun Shadow
     worldState.update(timeSec, dt);
     livingState.update(timeSec, dt);
+    missionEngine?.update({ dt, timeSec, flight, runwayUnder });
     skyMesh.position.copy(flight.pos);
     skyCelestialGroup.position.copy(flight.pos);
     if (worldState.ocean) worldState.ocean.position.set(flight.pos.x, -0.8, flight.pos.z);
@@ -2052,39 +2546,41 @@
       : 0;
 
     if (mode === 'PLANE') {
-      const dist = meta.camDist || 30;
-      const ch = meta.camHeight || 9.2;
+      const dist = isCarMode ? carMeta.camDist : (meta.camDist || 30);
+      const ch = isCarMode ? carMeta.camHeight : (meta.camHeight || 9.2);
       camPosTarget.set(
         flight.pos.x - fwdX * dist,
         flight.pos.y + ch - Math.sin(flight.pitch) * 6 + groundShake,
         flight.pos.z - fwdZ * dist
       );
       camLookTarget.set(
-        flight.pos.x + fwdX * (dist * 1.4),
-        flight.pos.y + Math.sin(flight.pitch) * 16,
-        flight.pos.z + fwdZ * (dist * 1.4)
+        flight.pos.x + fwdX * (isCarMode ? 18 : dist * 1.4),
+        flight.pos.y + (isCarMode ? 1.4 : Math.sin(flight.pitch) * 16),
+        flight.pos.z + fwdZ * (isCarMode ? 18 : dist * 1.4)
       );
       camera.position.lerp(camPosTarget, Math.min(1, 9 * dt));
       camera.lookAt(camLookTarget);
       aircraftRoot.visible = true;
     } else if (mode === 'CHASE') {
-      const dist = (meta.camDist || 30) * 0.62;
-      camPosTarget.set(flight.pos.x - fwdX * dist, flight.pos.y + 5.6 + groundShake, flight.pos.z - fwdZ * dist);
-      camLookTarget.set(flight.pos.x + fwdX * 52, flight.pos.y + Math.sin(flight.pitch) * 20, flight.pos.z + fwdZ * 52);
+      const dist = isCarMode ? carMeta.camDist * 0.72 : (meta.camDist || 30) * 0.62;
+      camPosTarget.set(flight.pos.x - fwdX * dist, flight.pos.y + (isCarMode ? 2.8 : 5.6) + groundShake, flight.pos.z - fwdZ * dist);
+      camLookTarget.set(flight.pos.x + fwdX * (isCarMode ? 20 : 52), flight.pos.y + (isCarMode ? 1.2 : Math.sin(flight.pitch) * 20), flight.pos.z + fwdZ * (isCarMode ? 20 : 52));
       camera.position.lerp(camPosTarget, Math.min(1, 12 * dt));
       camera.lookAt(camLookTarget);
       aircraftRoot.visible = true;
     } else if (mode === 'COCKPIT') {
-      const [ex, ey, ez] = meta.cockpitEye;
-      const sc = activeRig ? activeRig.group.scale.y : 1.5;
-      const eye = new THREE.Vector3(ex, (ey + 0.08) * sc, (ez + 0.55) * sc).applyMatrix4(aircraftRoot.matrixWorld);
-      const ahead = new THREE.Vector3(ex, (ey - 0.14) * sc - 2.2, (ez - 45) * sc).applyMatrix4(aircraftRoot.matrixWorld);
+      const [ex, ey, ez] = isCarMode ? carMeta.hoodEye : meta.cockpitEye;
+      const sc = isCarMode ? 1.0 : (activeRig ? activeRig.group.scale.y : 1.5);
+      const eye = new THREE.Vector3(ex, (ey + 0.08) * sc, (ez + (isCarMode ? 0 : 0.55)) * sc).applyMatrix4(aircraftRoot.matrixWorld);
+      const ahead = new THREE.Vector3(ex, (ey - (isCarMode ? 0.05 : 0.14)) * sc - (isCarMode ? 0.2 : 2.2), (ez - 45) * sc).applyMatrix4(aircraftRoot.matrixWorld);
       camera.position.copy(eye);
       camera.lookAt(ahead);
-      aircraftRoot.visible = true; // Keep plane dashboard, nose & wings visible from inside cockpit!
+      aircraftRoot.visible = true;
     } else {
+      const orbitR = isCarMode ? 20 : 58;
+      const orbitY = isCarMode ? 8 : 22;
       const t = timeSec * 0.25;
-      camera.position.set(flight.pos.x + Math.cos(t) * 58, flight.pos.y + 22, flight.pos.z + Math.sin(t) * 58);
+      camera.position.set(flight.pos.x + Math.cos(t) * orbitR, flight.pos.y + orbitY, flight.pos.z + Math.sin(t) * orbitR);
       camera.lookAt(flight.pos);
       aircraftRoot.visible = true;
     }
@@ -2197,7 +2693,9 @@
       const rDeg = Math.round((flight.roll * 180) / Math.PI);
       pillPitch.textContent = `P ${pDeg >= 0 ? '+' : ''}${pDeg}°`;
       pillRoll.textContent = `R ${rDeg >= 0 ? '+' : ''}${rDeg}°`;
-      pillState.textContent = flight.pushback
+      pillState.textContent = isCarMode
+        ? `DRIVE · ${carMeta.badge}`
+        : flight.pushback
         ? 'PUSHBACK'
         : flight.onGround
         ? (runwayUnder ? `ON ${runwayUnder.airportCode} RWY` : groundSurf ? `AT ${groundSurf.code} GATE` : 'ON GROUND')
@@ -2242,6 +2740,7 @@
   selectAircraft(0);
   spawnAtPreset(0);
   syncButtons();
+  refreshCareerUI();
   loadAllCities();
   connectWS();
   updateSourceBadge();

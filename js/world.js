@@ -7,6 +7,7 @@ window.PTFSWorld = (() => {
     { id: 'nyc', name: 'New York City', offsetX: 0, offsetZ: 0 },
     { id: 'dubai', name: 'Dubai, UAE', offsetX: 6200, offsetZ: -800 },
     { id: 'india', name: 'Mumbai / India', offsetX: -6000, offsetZ: -800 },
+    { id: 'hyderabad', name: 'Hyderabad, India', offsetX: -12600, offsetZ: -400 },
   ];
 
   // Crisp procedural runway texture with weathered asphalt, tire marks, numbers & piano keys
@@ -684,9 +685,17 @@ window.PTFSWorld = (() => {
     const animatedStrobes = [];
     const animatedWindsocks = [];
     const worldLandmarks = [];
+    const carSpawns = [
+      { tag: 'NYC DRIVE', name: 'Drive · NYC Liberty Gate & Terminal', desc: 'Explore KLBR Airport & Manhattan Harbor by car', x: -1690, yElev: 2.5, z: -214, hdgDeg: 90 },
+      { tag: 'DUBAI DRIVE', name: 'Drive · Palm Jumeirah & Burj Park', desc: 'Cruise Dubai boulevards & OMDB concourse', x: 6200 - 2080, yElev: 0.4, z: -800 + 150, hdgDeg: 90 },
+      { tag: 'MUMBAI DRIVE', name: 'Drive · Marine Drive & Gateway of India', desc: 'Cruise Queen’s Necklace palm boulevard up to Taj Palace', x: -6000 - 440, yElev: 0.3, z: -800 - 200, hdgDeg: 180 },
+    ];
     const helipadTex = createHelipadTexture();
+    const addFlora = window.PTFSIndiaScenery
+      ? window.PTFSIndiaScenery.createFloraBuilder(scene)
+      : { add() {}, addCluster() {}, addAvenue() {}, commit() {} };
 
-    const oceanGeo = new THREE.PlaneGeometry(34000, 34000);
+    const oceanGeo = new THREE.PlaneGeometry(44000, 44000);
     oceanGeo.rotateX(-Math.PI / 2);
     const oceanMat = new THREE.MeshStandardMaterial({ color: 0x265c84, roughness: 0.24, metalness: 0.16 });
     const ocean = new THREE.Mesh(oceanGeo, oceanMat);
@@ -1034,43 +1043,24 @@ window.PTFSWorld = (() => {
       animatedWindsocks.push(ws.sockGroup);
     }
 
+    // NYC Parks Flora & Dubai Palm Groves
+    addFlora.addCluster('banyan', -200, 0.2, 480, 180, 95, 22, 0.85, 1.3, 1);
+    addFlora.addCluster('banyan', 195, 0.2, -675, 55, 55, 14, 0.85, 1.2, 2);
+
     // =========================================================================
-    // 3. INDIA (-6000, -800)
+    // 3. INDIA — MUMBAI & TAJ HERITAGE (-6000, -800)
     // =========================================================================
     const IX = -6000;
     const IZ = -800;
 
-    scene.add(makeLandPolygon([
-      [IX - 1020, IZ - 1680],
-      [IX + 3150, IZ - 1680],
-      [IX + 3150, IZ + 400],
-      [IX + 1500, IZ + 400],
-      [IX + 1500, IZ + 2450],
-      [IX - 1350, IZ + 2450],
-      [IX - 1350, IZ + 920],
-      [IX - 860, IZ + 580],
-      [IX - 720, IZ + 120],
-      [IX - 920, IZ - 650],
-    ], indiaRoadMat, 0.0));
+    window.PTFSIndiaScenery?.upgradeMumbaiIndia({
+      scene, IX, IZ, addFlora, worldLandmarks, makeLandPolygon,
+    });
+
+    addFlora.addAvenue('palm', DX - 2550, DZ + 150, DX - 1780, DZ + 150, 1.7, 16, 46, 1.15);
 
     addSuspensionBridge(IX - 820, IZ - 1550, IX - 1680, IZ - 2450, 0xf1f5f9, 0x475569, 0xfacc15, 128);
     worldLandmarks.push({ name: 'Bandra-Worli Sea Link', cx: IX - 1250, cz: IZ - 2000, h: 128, region: 'Mumbai / India' });
-
-    // Gateway of India
-    {
-      const gx = IX + 850;
-      const gz = IZ + 580;
-      const gw = new THREE.Group();
-      gw.position.set(gx, 0, gz);
-      const basaltMat = new THREE.MeshStandardMaterial({ color: 0x9c8260, roughness: 0.85 });
-      const base = new THREE.Mesh(new THREE.BoxGeometry(44, 26, 20), basaltMat);
-      base.position.y = 13;
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(9, 12, 10), basaltMat);
-      dome.position.y = 28;
-      gw.add(base, dome);
-      scene.add(gw);
-      worldLandmarks.push({ name: 'Gateway of India', cx: gx, cz: gz, h: 26, region: 'Mumbai / India' });
-    }
 
     // Taj Mahal & India Gate
     {
@@ -1191,6 +1181,22 @@ window.PTFSWorld = (() => {
     }
 
     // =========================================================================
+    // 3B. HYDERABAD, INDIA — FULL CORRIDOR (-12600, -400)
+    //     RGIA (VOHS), RCI Township, DRDO Kanchanbagh, DPS Nadergul,
+    //     Nadergul Airfield, Charminar, Golconda, Hussain Sagar & HITEC City
+    // =========================================================================
+    const HX = -12600;
+    const HZ = -400;
+    window.PTFSIndiaScenery?.buildHyderabadRegion({
+      scene, HX, HZ, addFlora, worldLandmarks, runways, gates, carSpawns,
+      airportDecks, animatedRadars, animatedStrobes, animatedWindsocks,
+      makeLandPolygon, addTaxiway, addApronPad, buildAirportTerminal,
+      buildATCTower, buildHangar, buildFuelFarm, buildWindsock, buildRunwayStrip,
+    });
+    addFlora.commit();
+    void indiaRoadMat;
+
+    // =========================================================================
     // 4. LOCALIZED WEATHER ZONES & WINTER SNOW DRIFTS (Snow in specific places!)
     // =========================================================================
     const snowZones = [
@@ -1236,6 +1242,7 @@ window.PTFSWorld = (() => {
       airportDecks,
       taxiways,
       worldLandmarks,
+      carSpawns,
       ocean,
       snowZones,
       rainZones,

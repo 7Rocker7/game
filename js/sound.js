@@ -161,6 +161,23 @@ window.PTFSSound = (() => {
     setTimeout(() => playBeep(95, 0.18, 'triangle', 0.24), 45);
   }
 
+  function playCoin() {
+    playBeep(988, 0.08, 'sine', 0.18);
+    setTimeout(() => playBeep(1319, 0.14, 'sine', 0.2), 65);
+  }
+
+  function playRing() {
+    playBeep(659, 0.09, 'triangle', 0.16);
+    setTimeout(() => playBeep(880, 0.15, 'triangle', 0.18), 75);
+  }
+
+  function playMissionComplete() {
+    playBeep(523, 0.12, 'triangle', 0.2);
+    setTimeout(() => playBeep(659, 0.12, 'triangle', 0.2), 110);
+    setTimeout(() => playBeep(784, 0.14, 'triangle', 0.22), 220);
+    setTimeout(() => playBeep(1047, 0.32, 'sine', 0.24), 340);
+  }
+
   return {
     unlock,
     setEnabled,
@@ -169,5 +186,8 @@ window.PTFSSound = (() => {
     playGear,
     playFlaps,
     playTouchdown,
+    playCoin,
+    playRing,
+    playMissionComplete,
   };
 })();

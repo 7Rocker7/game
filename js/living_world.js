@@ -166,6 +166,7 @@ window.PTFSLivingWorld = (() => {
 
   function buildLivingWorld(scene, runways) {
     const dummy = new THREE.Object3D();
+    dummy.rotation.order = 'YXZ';
     const tmpColor = new THREE.Color();
 
     // =========================================================================
@@ -173,6 +174,7 @@ window.PTFSLivingWorld = (() => {
     // =========================================================================
     const DX = 6200, DZ = -800;
     const IX = -6000, IZ = -800;
+    const HX = -12600, HZ = -400;
 
     const ROAD_LANES = [
       // NYC Bridges & Avenues & Airports
@@ -195,6 +197,16 @@ window.PTFSLivingWorld = (() => {
       { ax: IX + 1850, ay: 1.0, az: IZ - 1500, bx: IX + 1850, by: 1.0, bz: IZ + 200, count: 12, speed: 20, palette: [0xf8fafc, 0xf97316, 0x16a34a] },
       { ax: IX - 720, ay: 3.1, az: IZ + 1350, bx: IX + 350, by: 3.1, bz: IZ + 1350, count: 10, speed: 15, palette: [0xfde047, 0xf8fafc, 0xf97316] },
       { ax: IX + 2820, ay: 3.1, az: IZ - 1100, bx: IX + 2820, by: 3.1, bz: IZ - 150, count: 8, speed: 15, palette: [0xfde047, 0xf8fafc, 0x22c55e] },
+
+      // Hyderabad Corridor: ORR, RGIA Express, RCI-DRDO Road, DPS Nadergul, Tank Bund & Cable Bridge
+      { ax: HX - 2350, ay: 1.0, az: HZ + 520, bx: HX + 1480, by: 1.0, bz: HZ + 620, count: 24, speed: 30, palette: [0xf8fafc, 0x1e293b, 0xef4444, 0xfacc15] },
+      { ax: HX - 120, ay: 1.0, az: HZ + 380, bx: HX + 120, by: 1.0, bz: HZ - 1250, count: 16, speed: 22, palette: [0xf8fafc, 0x3b82f6, 0x1e293b, 0xf97316] },
+      { ax: HX - 120, ay: 1.0, az: HZ + 380, bx: HX + 1290, by: 1.0, bz: HZ + 142, count: 14, speed: 21, palette: [0xfacc15, 0xf8fafc, 0x16a34a, 0x334155] },
+      { ax: HX + 1290, ay: 1.0, az: HZ + 142, bx: HX + 2450, by: 1.0, bz: HZ - 2650, count: 14, speed: 22, palette: [0xf8fafc, 0xfacc15, 0x1e293b] },
+      { ax: HX - 435, ay: 1.0, az: HZ - 2990, bx: HX - 435, by: 1.0, bz: HZ - 2410, count: 14, speed: 20, palette: [0xf8fafc, 0xef4444, 0x38bdf8, 0x111827] },
+      { ax: HX - 1900, ay: 3.1, az: HZ + 985, bx: HX - 1050, by: 3.1, bz: HZ + 985, count: 12, speed: 16, palette: [0xfde047, 0xf8fafc, 0x0284c7] },
+      { ax: HX - 260, ay: 1.0, az: HZ - 340, bx: HX + 1560, by: 1.0, bz: HZ - 420, count: 18, speed: 20, palette: [0xf8fafc, 0xfacc15, 0x3b82f6, 0xef4444] },
+      { ax: HX + 480, ay: 1.0, az: HZ - 480, bx: HX + 620, by: 1.0, bz: HZ - 920, count: 12, speed: 17, palette: [0xf8fafc, 0x16a34a, 0xf97316] },
     ];
 
     const cars = [];
@@ -261,37 +273,77 @@ window.PTFSLivingWorld = (() => {
       { cx: IX + 1850, y: 0.3, cz: IZ - 540, rx: 85, rz: 85, count: 16, speed: 2.1 },
       { cx: IX + 850, y: 0.3, cz: IZ + 580, rx: 55, rz: 55, count: 14, speed: 2.0 },
       { cx: IX - 320, y: 2.6, cz: IZ + 1310, rx: 180, rz: 45, count: 20, speed: 2.4, crew: true },
+
+      // Hyderabad Corridor: DPS Nadergul, Colonies (Surya, Libra, Nakshatra, Badangpet, RCI, DRDO), Charminar & RGIA
+      { cx: HX + 1290, y: 0.3, cz: HZ + 150, rx: 85, rz: 70, count: 26, speed: 2.3, school: true },
+      { cx: HX + 480, y: 0.3, cz: HZ - 480, rx: 140, rz: 120, count: 22, speed: 1.9 }, // Surya Township
+      { cx: HX + 980, y: 0.3, cz: HZ - 520, rx: 130, rz: 110, count: 20, speed: 1.9 }, // Libra Avenue
+      { cx: HX + 1560, y: 0.3, cz: HZ - 420, rx: 130, rz: 115, count: 20, speed: 1.9 }, // Nakshatra Colony
+      { cx: HX + 620, y: 0.3, cz: HZ - 920, rx: 110, rz: 95, count: 16, speed: 1.9 }, // Badangpet
+      { cx: HX - 120, y: 0.3, cz: HZ + 380, rx: 180, rz: 150, count: 20, speed: 2.0 }, // RCI Township
+      { cx: HX + 120, y: 0.3, cz: HZ - 1250, rx: 140, rz: 120, count: 22, speed: 1.9 }, // DRDO Kanchanbagh
+      { cx: HX - 885, y: 0.3, cz: HZ - 1851, rx: 90, rz: 90, count: 24, speed: 2.1 },
+      { cx: HX - 430, y: 0.3, cz: HZ - 2700, rx: 60, rz: 160, count: 18, speed: 2.0 },
+      { cx: HX - 1900, y: 2.6, cz: HZ + 985, rx: 210, rz: 50, count: 22, speed: 2.4, crew: true },
     ];
 
-    const NPC_OUTFITS = [0xef4444, 0x3b82f6, 0xf8fafc, 0x10b981, 0xa855f7, 0xf97316];
+    const NPC_OUTFITS = [0xef4444, 0x3b82f6, 0xf8fafc, 0x10b981, 0xa855f7, 0xf97316, 0x0284c7];
+    const SKIN_TONES = [0xf1c27d, 0xe0ac69, 0xc68642, 0x8d5524];
+    const PANTS_COLORS = [0x1e293b, 0x334155, 0x1e3a8a, 0x14532d, 0x3f3f46];
     const npcs = [];
     for (const z of NPC_ZONES) {
       for (let i = 0; i < z.count; i++) {
         npcs.push({
           zone: z,
-          ax: z.cx + (Math.random() - 0.5) * z.rx * 1.6,
-          az: z.cz + (Math.random() - 0.5) * z.rz * 1.6,
+          ax: z.cx + (Math.random() - 0.5) * z.rx * 1.5,
+          az: z.cz + (Math.random() - 0.5) * z.rz * 1.5,
           angle: Math.random() * Math.PI * 2,
-          radius: 10 + Math.random() * 28,
+          radius: 8 + Math.random() * 26,
           phase: Math.random() * Math.PI * 2,
-          color: z.crew && i % 2 === 0 ? 0xfacc15 : NPC_OUTFITS[i % NPC_OUTFITS.length],
+          color: z.crew && i % 2 === 0 ? 0xfacc15 : z.school ? (i % 3 === 0 ? 0xf8fafc : 0x14532d) : NPC_OUTFITS[i % NPC_OUTFITS.length],
+          skin: SKIN_TONES[i % SKIN_TONES.length],
+          pants: z.school ? 0x14532d : PANTS_COLORS[i % PANTS_COLORS.length],
+          scale: z.school && i % 3 !== 0 ? 0.88 : 1.0,
         });
       }
     }
 
     const npcTorsoMesh = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(0.42, 0.35, 1.35, 6),
-      new THREE.MeshStandardMaterial({ roughness: 0.8 }),
+      new THREE.BoxGeometry(0.54, 0.72, 0.30),
+      new THREE.MeshStandardMaterial({ roughness: 0.78 }),
       npcs.length
     );
     const npcHeadMesh = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(0.32, 6, 6),
-      new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.7 }),
+      new THREE.SphereGeometry(0.24, 8, 8),
+      new THREE.MeshStandardMaterial({ roughness: 0.68 }),
       npcs.length
     );
-    npcs.forEach((n, idx) => npcTorsoMesh.setColorAt(idx, tmpColor.setHex(n.color)));
-    if (npcTorsoMesh.instanceColor) npcTorsoMesh.instanceColor.needsUpdate = true;
-    scene.add(npcTorsoMesh, npcHeadMesh);
+    const npcHairMesh = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(0.255, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.9 }),
+      npcs.length
+    );
+    const legGeo = new THREE.BoxGeometry(0.18, 0.72, 0.2);
+    legGeo.translate(0, -0.36, 0);
+    const armGeo = new THREE.BoxGeometry(0.15, 0.58, 0.16);
+    armGeo.translate(0, -0.26, 0);
+    const npcLegLMesh = new THREE.InstancedMesh(legGeo, new THREE.MeshStandardMaterial({ roughness: 0.85 }), npcs.length);
+    const npcLegRMesh = new THREE.InstancedMesh(legGeo, new THREE.MeshStandardMaterial({ roughness: 0.85 }), npcs.length);
+    const npcArmLMesh = new THREE.InstancedMesh(armGeo, new THREE.MeshStandardMaterial({ roughness: 0.78 }), npcs.length);
+    const npcArmRMesh = new THREE.InstancedMesh(armGeo, new THREE.MeshStandardMaterial({ roughness: 0.78 }), npcs.length);
+
+    npcs.forEach((n, idx) => {
+      npcTorsoMesh.setColorAt(idx, tmpColor.setHex(n.color));
+      npcHeadMesh.setColorAt(idx, tmpColor.setHex(n.skin));
+      npcArmLMesh.setColorAt(idx, tmpColor.setHex(n.color));
+      npcArmRMesh.setColorAt(idx, tmpColor.setHex(n.color));
+      npcLegLMesh.setColorAt(idx, tmpColor.setHex(n.pants));
+      npcLegRMesh.setColorAt(idx, tmpColor.setHex(n.pants));
+    });
+    for (const m of [npcTorsoMesh, npcHeadMesh, npcArmLMesh, npcArmRMesh, npcLegLMesh, npcLegRMesh]) {
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+    scene.add(npcTorsoMesh, npcHeadMesh, npcHairMesh, npcLegLMesh, npcLegRMesh, npcArmLMesh, npcArmRMesh);
 
     // =========================================================================
     // 3. HARBOR FERRIES, YACHTS & SHIPS (~26)
@@ -366,12 +418,16 @@ window.PTFSLivingWorld = (() => {
     const omdb = runways.find((r) => r.airportCode === 'OMDB');
     const vabb = runways.find((r) => r.airportCode === 'VABB');
     const vidp = runways.find((r) => r.airportCode === 'VIDP');
+    const vohs = runways.find((r) => r.airportCode === 'VOHS');
+    const vndg = runways.find((r) => r.airportCode === 'VNDG');
 
     if (klbr) addAirlinerCircuit(klbr, 0x5c0632, 0.0, 65); // Qatar Airways
     if (kgov) addAirlinerCircuit(kgov, 0xb91c1c, 0.45, 68); // Air India
     if (omdb) addAirlinerCircuit(omdb, 0xdc2626, 0.2, 74); // Emirates / SpiceJet
     if (vabb) addAirlinerCircuit(vabb, 0x1b3687, 0.65, 70); // IndiGo
     if (vidp) addAirlinerCircuit(vidp, 0xea580c, 0.85, 62); // Air India Express
+    if (vohs) addAirlinerCircuit(vohs, 0x1b3687, 0.3, 72); // IndiGo VOHS Hyderabad
+    if (vndg) addAirlinerCircuit(vndg, 0x16a34a, 0.72, 54); // Nadergul Flight School
 
     // Fighter Jet Patrol Orbits
     const fighterPatrols = [
@@ -379,6 +435,7 @@ window.PTFSLivingWorld = (() => {
       { cx: -120, cz: -350, rx: 1150, rz: 1050, alt: 345, speed: 0.16, color: 0xdc2626, phase: 0.18 }, // Wingman!
       { cx: DX, cz: DZ - 200, rx: 1350, rz: 1200, alt: 460, speed: 0.14, color: 0x64748b, phase: 1.5 },
       { cx: IX, cz: IZ - 300, rx: 1350, rz: 1150, alt: 290, speed: 0.15, color: 0x475569, phase: 3.1 },
+      { cx: HX + 100, cz: HZ - 900, rx: 1450, rz: 1350, alt: 310, speed: 0.15, color: 0x334155, phase: 2.2 }, // IAF Hyderabad Corridor Patrol
     ];
     for (const p of fighterPatrols) {
       const rig = buildAILightPlane('fighter', p.color);
@@ -391,6 +448,7 @@ window.PTFSLivingWorld = (() => {
       { cx: -1980, cz: 1950, rx: 240, rz: 240, alt: 135, speed: 0.35, color: 0x0284c7, phase: 0 },
       { cx: DX - 2080, cz: DZ + 1080, rx: 220, rz: 220, alt: 245, speed: 0.32, color: 0xeab308, phase: 2.0 },
       { cx: IX + 850, cz: IZ + 580, rx: 240, rz: 240, alt: 110, speed: 0.34, color: 0xf97316, phase: 4.1 },
+      { cx: HX - 900, cz: HZ - 2750, rx: 320, rz: 260, alt: 115, speed: 0.33, color: 0x16a34a, phase: 1.2 }, // Hussain Sagar Helicopter
     ];
     for (const h of heliLoops) {
       const rig = buildAILightPlane('heli', h.color);
@@ -427,26 +485,68 @@ window.PTFSLivingWorld = (() => {
       carTopMesh.instanceMatrix.needsUpdate = true;
       carLightsMesh.instanceMatrix.needsUpdate = true;
 
-      // 2) Update Walking NPCs
+      // 2) Update Detailed Articulated Walking NPCs (Limb Stride + Bob + Arms)
       for (let i = 0; i < npcs.length; i++) {
         const n = npcs[i];
         n.angle += (n.zone.speed / n.radius) * dt;
         const x = n.ax + Math.cos(n.angle) * n.radius;
         const z = n.az + Math.sin(n.angle) * n.radius;
-        const bob = Math.abs(Math.sin(timeSec * 6.5 + n.phase)) * 0.16;
+        const s = n.scale || 1.0;
+        const yaw = -n.angle;
+        const strideSin = Math.sin(timeSec * 6.5 + n.phase);
+        const bob = Math.abs(strideSin) * 0.08 * s;
+        const swing = strideSin * 0.58;
+        const fwdX = Math.sin(yaw);
+        const fwdZ = Math.cos(yaw);
+        const sideX = Math.cos(yaw);
+        const sideZ = -Math.sin(yaw);
+        const hipY = n.zone.y + 0.72 * s + bob;
 
-        dummy.position.set(x, n.zone.y + 0.72 + bob, z);
-        dummy.rotation.set(0, -n.angle, 0);
-        dummy.scale.set(1, 1, 1);
+        dummy.scale.setScalar(s);
+
+        // Torso
+        dummy.position.set(x, hipY + 0.36 * s, z);
+        dummy.rotation.set(0, yaw, 0);
         dummy.updateMatrix();
         npcTorsoMesh.setMatrixAt(i, dummy.matrix);
 
-        dummy.position.set(x, n.zone.y + 1.65 + bob, z);
+        // Head & Hair Cap
+        dummy.position.set(x, hipY + 0.96 * s, z);
         dummy.updateMatrix();
         npcHeadMesh.setMatrixAt(i, dummy.matrix);
+        npcHairMesh.setMatrixAt(i, dummy.matrix);
+
+        // Left & Right Legs pivoting around hip
+        dummy.position.set(x - sideX * 0.14 * s, hipY, z - sideZ * 0.14 * s);
+        dummy.rotation.set(swing, yaw, 0);
+        dummy.updateMatrix();
+        npcLegLMesh.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(x + sideX * 0.14 * s, hipY, z + sideZ * 0.14 * s);
+        dummy.rotation.set(-swing, yaw, 0);
+        dummy.updateMatrix();
+        npcLegRMesh.setMatrixAt(i, dummy.matrix);
+
+        // Left & Right Arms pivoting around shoulders (opposite phase!)
+        const shY = hipY + 0.66 * s;
+        dummy.position.set(x - sideX * 0.34 * s, shY, z - sideZ * 0.34 * s);
+        dummy.rotation.set(-swing * 0.85, yaw, 0);
+        dummy.updateMatrix();
+        npcArmLMesh.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(x + sideX * 0.34 * s, shY, z + sideZ * 0.34 * s);
+        dummy.rotation.set(swing * 0.85, yaw, 0);
+        dummy.updateMatrix();
+        npcArmRMesh.setMatrixAt(i, dummy.matrix);
+        void fwdX; void fwdZ;
       }
       npcTorsoMesh.instanceMatrix.needsUpdate = true;
       npcHeadMesh.instanceMatrix.needsUpdate = true;
+      npcHairMesh.instanceMatrix.needsUpdate = true;
+      npcLegLMesh.instanceMatrix.needsUpdate = true;
+      npcLegRMesh.instanceMatrix.needsUpdate = true;
+      npcArmLMesh.instanceMatrix.needsUpdate = true;
+      npcArmRMesh.instanceMatrix.needsUpdate = true;
 
       // 3) Update Harbor Ships
       for (let i = 0; i < ships.length; i++) {
