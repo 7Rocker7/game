@@ -7,7 +7,7 @@ window.PTFSWorld = (() => {
     { id: 'nyc', name: 'New York City', offsetX: 0, offsetZ: 0 },
     { id: 'dubai', name: 'Dubai, UAE', offsetX: 6200, offsetZ: -800 },
     { id: 'india', name: 'Mumbai / India', offsetX: -6000, offsetZ: -800 },
-    { id: 'hyderabad', name: 'Hyderabad, India', offsetX: -12600, offsetZ: -400 },
+    { id: 'hyderabad', name: 'Hyderabad, India', offsetX: -26000, offsetZ: 2000 },
   ];
 
   // Crisp procedural runway texture with weathered asphalt, tire marks, numbers & piano keys
@@ -695,11 +695,11 @@ window.PTFSWorld = (() => {
       ? window.PTFSIndiaScenery.createFloraBuilder(scene)
       : { add() {}, addCluster() {}, addAvenue() {}, commit() {} };
 
-    const oceanGeo = new THREE.PlaneGeometry(44000, 44000);
+    const oceanGeo = new THREE.PlaneGeometry(110000, 90000);
     oceanGeo.rotateX(-Math.PI / 2);
     const oceanMat = new THREE.MeshStandardMaterial({ color: 0x265c84, roughness: 0.24, metalness: 0.16 });
     const ocean = new THREE.Mesh(oceanGeo, oceanMat);
-    ocean.position.set(0, -0.8, -200);
+    ocean.position.set(-14000, -0.8, -2000);
     ocean.receiveShadow = true;
     scene.add(ocean);
 
@@ -1181,12 +1181,12 @@ window.PTFSWorld = (() => {
     }
 
     // =========================================================================
-    // 3B. HYDERABAD, INDIA — FULL CORRIDOR (-12600, -400)
+    // 3B. HYDERABAD, INDIA — UNIFIED 1:1 GOOGLE SATELLITE MAP (-26000, +2000)
     //     RGIA (VOHS), RCI Township, DRDO Kanchanbagh, DPS Nadergul,
-    //     Nadergul Airfield, Charminar, Golconda, Hussain Sagar & HITEC City
+    //     Surya Township, Libra Ave, Nakshatra, Charminar, Golconda & HITEC
     // =========================================================================
-    const HX = -12600;
-    const HZ = -400;
+    const HX = -26000;
+    const HZ = 2000;
     window.PTFSIndiaScenery?.buildHyderabadRegion({
       scene, HX, HZ, addFlora, worldLandmarks, runways, gates, carSpawns,
       airportDecks, animatedRadars, animatedStrobes, animatedWindsocks,

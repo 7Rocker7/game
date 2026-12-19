@@ -174,7 +174,7 @@ window.PTFSLivingWorld = (() => {
     // =========================================================================
     const DX = 6200, DZ = -800;
     const IX = -6000, IZ = -800;
-    const HX = -12600, HZ = -400;
+    const HX = -26000, HZ = 2000;
 
     const ROAD_LANES = [
       // NYC Bridges & Avenues & Airports
@@ -198,15 +198,15 @@ window.PTFSLivingWorld = (() => {
       { ax: IX - 720, ay: 3.1, az: IZ + 1350, bx: IX + 350, by: 3.1, bz: IZ + 1350, count: 10, speed: 15, palette: [0xfde047, 0xf8fafc, 0xf97316] },
       { ax: IX + 2820, ay: 3.1, az: IZ - 1100, bx: IX + 2820, by: 3.1, bz: IZ - 150, count: 8, speed: 15, palette: [0xfde047, 0xf8fafc, 0x22c55e] },
 
-      // Hyderabad Corridor: ORR, RGIA Express, RCI-DRDO Road, DPS Nadergul, Tank Bund & Cable Bridge
-      { ax: HX - 2350, ay: 1.0, az: HZ + 520, bx: HX + 1480, by: 1.0, bz: HZ + 620, count: 24, speed: 30, palette: [0xf8fafc, 0x1e293b, 0xef4444, 0xfacc15] },
-      { ax: HX - 120, ay: 1.0, az: HZ + 380, bx: HX + 120, by: 1.0, bz: HZ - 1250, count: 16, speed: 22, palette: [0xf8fafc, 0x3b82f6, 0x1e293b, 0xf97316] },
-      { ax: HX - 120, ay: 1.0, az: HZ + 380, bx: HX + 1290, by: 1.0, bz: HZ + 142, count: 14, speed: 21, palette: [0xfacc15, 0xf8fafc, 0x16a34a, 0x334155] },
-      { ax: HX + 1290, ay: 1.0, az: HZ + 142, bx: HX + 2450, by: 1.0, bz: HZ - 2650, count: 14, speed: 22, palette: [0xf8fafc, 0xfacc15, 0x1e293b] },
-      { ax: HX - 435, ay: 1.0, az: HZ - 2990, bx: HX - 435, by: 1.0, bz: HZ - 2410, count: 14, speed: 20, palette: [0xf8fafc, 0xef4444, 0x38bdf8, 0x111827] },
-      { ax: HX - 1900, ay: 3.1, az: HZ + 985, bx: HX - 1050, by: 3.1, bz: HZ + 985, count: 12, speed: 16, palette: [0xfde047, 0xf8fafc, 0x0284c7] },
-      { ax: HX - 260, ay: 1.0, az: HZ - 340, bx: HX + 1560, by: 1.0, bz: HZ - 420, count: 18, speed: 20, palette: [0xf8fafc, 0xfacc15, 0x3b82f6, 0xef4444] },
-      { ax: HX + 480, ay: 1.0, az: HZ - 480, bx: HX + 620, by: 1.0, bz: HZ - 920, count: 12, speed: 17, palette: [0xf8fafc, 0x16a34a, 0xf97316] },
+      // Unified 1:1 Hyderabad Corridor: RGIA Express, RCI-DRDO Rd, Balapur-Surya-Libra-DPS Nadergul, Tank Bund & Old City
+      { ax: HX - 7200, ay: 1.0, az: HZ + 6050, bx: HX - 2200, by: 1.0, bz: HZ + 5950, count: 22, speed: 28, palette: [0xf8fafc, 0x1e293b, 0xef4444, 0xfacc15] },
+      { ax: HX + 920, ay: 1.0, az: HZ + 3513, bx: HX + 2651, by: 1.0, bz: HZ - 5019, count: 20, speed: 22, palette: [0xf8fafc, 0x3b82f6, 0x1e293b, 0xf97316] },
+      { ax: HX + 920, ay: 1.0, az: HZ + 3513, bx: HX + 6357, by: 1.0, bz: HZ + 2967, count: 16, speed: 21, palette: [0xfacc15, 0xf8fafc, 0x16a34a, 0x334155] },
+      { ax: HX + 6357, ay: 1.0, az: HZ + 2967, bx: HX + 8086, by: 1.0, bz: HZ - 1202, count: 14, speed: 22, palette: [0xf8fafc, 0xfacc15, 0x1e293b] },
+      { ax: HX - 550, ay: 1.0, az: HZ - 14900, bx: HX - 550, by: 1.0, bz: HZ - 13700, count: 16, speed: 20, palette: [0xf8fafc, 0xef4444, 0x38bdf8, 0x111827] },
+      { ax: HX - 6400, ay: 3.1, az: HZ + 6680, bx: HX - 5600, by: 3.1, bz: HZ + 6680, count: 14, speed: 16, palette: [0xfde047, 0xf8fafc, 0x0284c7] },
+      { ax: HX + 1588, ay: 1.0, az: HZ - 1622, bx: HX + 6532, by: 1.0, bz: HZ + 1620, count: 18, speed: 20, palette: [0xf8fafc, 0xfacc15, 0x3b82f6, 0xef4444] },
+      { ax: HX + 2850, ay: 1.0, az: HZ - 1350, bx: HX + 4193, by: 1.0, bz: HZ - 675, count: 14, speed: 18, palette: [0xf8fafc, 0x16a34a, 0xf97316] },
     ];
 
     const cars = [];
@@ -274,17 +274,17 @@ window.PTFSLivingWorld = (() => {
       { cx: IX + 850, y: 0.3, cz: IZ + 580, rx: 55, rz: 55, count: 14, speed: 2.0 },
       { cx: IX - 320, y: 2.6, cz: IZ + 1310, rx: 180, rz: 45, count: 20, speed: 2.4, crew: true },
 
-      // Hyderabad Corridor: DPS Nadergul, Colonies (Surya, Libra, Nakshatra, Badangpet, RCI, DRDO), Charminar & RGIA
-      { cx: HX + 1290, y: 0.3, cz: HZ + 150, rx: 85, rz: 70, count: 26, speed: 2.3, school: true },
-      { cx: HX + 480, y: 0.3, cz: HZ - 480, rx: 140, rz: 120, count: 22, speed: 1.9 }, // Surya Township
-      { cx: HX + 980, y: 0.3, cz: HZ - 520, rx: 130, rz: 110, count: 20, speed: 1.9 }, // Libra Avenue
-      { cx: HX + 1560, y: 0.3, cz: HZ - 420, rx: 130, rz: 115, count: 20, speed: 1.9 }, // Nakshatra Colony
-      { cx: HX + 620, y: 0.3, cz: HZ - 920, rx: 110, rz: 95, count: 16, speed: 1.9 }, // Badangpet
-      { cx: HX - 120, y: 0.3, cz: HZ + 380, rx: 180, rz: 150, count: 20, speed: 2.0 }, // RCI Township
-      { cx: HX + 120, y: 0.3, cz: HZ - 1250, rx: 140, rz: 120, count: 22, speed: 1.9 }, // DRDO Kanchanbagh
-      { cx: HX - 885, y: 0.3, cz: HZ - 1851, rx: 90, rz: 90, count: 24, speed: 2.1 },
-      { cx: HX - 430, y: 0.3, cz: HZ - 2700, rx: 60, rz: 160, count: 18, speed: 2.0 },
-      { cx: HX - 1900, y: 2.6, cz: HZ + 985, rx: 210, rz: 50, count: 22, speed: 2.4, crew: true },
+      // Unified 1:1 Hyderabad Corridor Walking NPCs: DPS Nadergul, Colonies (Surya, Libra, Nakshatra, Badangpet, RCI, DRDO), Charminar & RGIA
+      { cx: HX + 6357, y: 0.3, cz: HZ + 2967, rx: 95, rz: 80, count: 28, speed: 2.3, school: true },  // DPS Nadergul
+      { cx: HX + 2850, y: 0.3, cz: HZ - 1350, rx: 140, rz: 120, count: 22, speed: 1.9 }, // Surya Township
+      { cx: HX + 6532, y: 0.3, cz: HZ + 1620, rx: 130, rz: 110, count: 22, speed: 1.9 }, // Libra Avenue
+      { cx: HX + 1224, y: 0.3, cz: HZ - 1891, rx: 130, rz: 115, count: 22, speed: 1.9 }, // Nakshatra Colony
+      { cx: HX + 4193, y: 0.3, cz: HZ - 675, rx: 110, rz: 95, count: 18, speed: 1.9 },  // Badangpet
+      { cx: HX + 920, y: 0.3, cz: HZ + 3513, rx: 180, rz: 150, count: 22, speed: 2.0 },  // RCI Township
+      { cx: HX + 2651, y: 0.3, cz: HZ - 5019, rx: 140, rz: 120, count: 24, speed: 1.9 }, // DRDO Kanchanbagh
+      { cx: HX - 1100, y: 0.3, cz: HZ - 7396, rx: 110, rz: 110, count: 26, speed: 2.1 }, // Charminar Old City
+      { cx: HX - 550, y: 0.3, cz: HZ - 14300, rx: 60, rz: 180, count: 18, speed: 2.0 },  // Hussain Sagar Tank Bund
+      { cx: HX - 6124, y: 2.6, cz: HZ + 6685, rx: 220, rz: 55, count: 24, speed: 2.4, crew: true }, // RGIA Terminal Apron & Curbside
     ];
 
     const NPC_OUTFITS = [0xef4444, 0x3b82f6, 0xf8fafc, 0x10b981, 0xa855f7, 0xf97316, 0x0284c7];
@@ -435,7 +435,7 @@ window.PTFSLivingWorld = (() => {
       { cx: -120, cz: -350, rx: 1150, rz: 1050, alt: 345, speed: 0.16, color: 0xdc2626, phase: 0.18 }, // Wingman!
       { cx: DX, cz: DZ - 200, rx: 1350, rz: 1200, alt: 460, speed: 0.14, color: 0x64748b, phase: 1.5 },
       { cx: IX, cz: IZ - 300, rx: 1350, rz: 1150, alt: 290, speed: 0.15, color: 0x475569, phase: 3.1 },
-      { cx: HX + 100, cz: HZ - 900, rx: 1450, rz: 1350, alt: 310, speed: 0.15, color: 0x334155, phase: 2.2 }, // IAF Hyderabad Corridor Patrol
+      { cx: HX + 1200, cz: HZ - 1500, rx: 4500, rz: 4200, alt: 360, speed: 0.08, color: 0x334155, phase: 2.2 }, // IAF Hyderabad Corridor Patrol
     ];
     for (const p of fighterPatrols) {
       const rig = buildAILightPlane('fighter', p.color);
@@ -448,7 +448,7 @@ window.PTFSLivingWorld = (() => {
       { cx: -1980, cz: 1950, rx: 240, rz: 240, alt: 135, speed: 0.35, color: 0x0284c7, phase: 0 },
       { cx: DX - 2080, cz: DZ + 1080, rx: 220, rz: 220, alt: 245, speed: 0.32, color: 0xeab308, phase: 2.0 },
       { cx: IX + 850, cz: IZ + 580, rx: 240, rz: 240, alt: 110, speed: 0.34, color: 0xf97316, phase: 4.1 },
-      { cx: HX - 900, cz: HZ - 2750, rx: 320, rz: 260, alt: 115, speed: 0.33, color: 0x16a34a, phase: 1.2 }, // Hussain Sagar Helicopter
+      { cx: HX - 1240, cz: HZ - 14320, rx: 380, rz: 300, alt: 120, speed: 0.33, color: 0x16a34a, phase: 1.2 }, // Hussain Sagar Helicopter
     ];
     for (const h of heliLoops) {
       const rig = buildAILightPlane('heli', h.color);
@@ -456,9 +456,148 @@ window.PTFSLivingWorld = (() => {
       aiTraffic.push({ type: 'orbit', ...h, rig });
     }
 
+    // =========================================================================
+    // 5. DYNAMIC 1:1 INDIAN STREET TRAFFIC ON REAL HYDERABAD OSM ROADS
+    //    Auto-Rickshaws (Green/Yellow), TSRTC City Buses, DPS Yellow Buses & Sedans
+    // =========================================================================
+    const autoList = [];
+    const busList = [];
+    let autoBodyIM = null, autoCanopyIM = null;
+    let busBodyIM = null, busGlassIM = null;
+
+    function addDynamicHydTraffic(roads, ox, oz) {
+      if (!roads || !roads.length || autoBodyIM) return;
+      const pickedAutoSegs = [];
+      const pickedBusSegs = [];
+      for (const rd of roads) {
+        if (!rd.p || rd.p.length < 2) continue;
+        const hw = rd.hw || 'residential';
+        const isMain = /motorway|trunk|primary|secondary/.test(hw);
+        const isMed = hw === 'tertiary' || hw === 'residential';
+        let bestI = 0, bestLen = 0;
+        for (let i = 0; i < rd.p.length - 1; i++) {
+          const l = Math.hypot(rd.p[i + 1][0] - rd.p[i][0], rd.p[i + 1][1] - rd.p[i][1]);
+          if (l > bestLen) { bestLen = l; bestI = i; }
+        }
+        if (bestLen < 55) continue;
+        const [x1, z1] = rd.p[bestI];
+        const [x2, z2] = rd.p[bestI + 1];
+        const mx = (x1 + x2) * 0.5, mz = (z1 + z2) * 0.5;
+        // Skip runway surfaces
+        if (mx > -7950 && mx < -3250 && mz > 6420 && mz < 7560) continue;
+        if (mx > 7540 && mx < 8640 && mz > -1380 && mz < -1020) continue;
+
+        const seg = {
+          ax: x1 + ox, az: z1 + oz,
+          bx: x2 + ox, bz: z2 + oz,
+          len: bestLen,
+          heading: Math.atan2(x2 - x1, z2 - z1),
+        };
+        if ((isMain || isMed) && pickedAutoSegs.length < 180) pickedAutoSegs.push(seg);
+        if (isMain && pickedBusSegs.length < 48) pickedBusSegs.push(seg);
+      }
+
+      if (pickedAutoSegs.length) {
+        for (let i = 0; i < pickedAutoSegs.length; i++) {
+          const s = pickedAutoSegs[i];
+          const dir = i % 2 === 0 ? 1 : -1;
+          autoList.push({
+            s,
+            dir,
+            t: (i * 0.37) % 1,
+            speedNorm: (13 + (i % 5) * 1.4) / s.len,
+            heading: dir > 0 ? s.heading : s.heading + Math.PI,
+            offX: (-Math.cos(s.heading) * 1.8) * dir,
+            offZ: (Math.sin(s.heading) * 1.8) * dir,
+          });
+        }
+        autoBodyIM = new THREE.InstancedMesh(
+          new THREE.BoxGeometry(1.5, 0.95, 2.8),
+          new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.4 }),
+          autoList.length
+        );
+        autoCanopyIM = new THREE.InstancedMesh(
+          new THREE.BoxGeometry(1.42, 0.85, 2.2),
+          new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.55 }),
+          autoList.length
+        );
+        autoBodyIM.castShadow = true;
+        scene.add(autoBodyIM, autoCanopyIM);
+      }
+
+      if (pickedBusSegs.length) {
+        for (let i = 0; i < pickedBusSegs.length; i++) {
+          const s = pickedBusSegs[i];
+          const dir = i % 2 === 0 ? 1 : -1;
+          const isDPS = i % 3 === 0;
+          busList.push({
+            s,
+            dir,
+            t: (i * 0.29) % 1,
+            speedNorm: (17 + (i % 3) * 1.6) / s.len,
+            heading: dir > 0 ? s.heading : s.heading + Math.PI,
+            color: isDPS ? 0xfacc15 : i % 2 === 0 ? 0xdc2626 : 0x15803d,
+            offX: (-Math.cos(s.heading) * 2.4) * dir,
+            offZ: (Math.sin(s.heading) * 2.4) * dir,
+          });
+        }
+        busBodyIM = new THREE.InstancedMesh(
+          new THREE.BoxGeometry(2.6, 2.4, 9.6),
+          new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.15 }),
+          busList.length
+        );
+        busGlassIM = new THREE.InstancedMesh(
+          new THREE.BoxGeometry(2.66, 0.85, 8.6),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 }),
+          busList.length
+        );
+        busList.forEach((b, idx) => busBodyIM.setColorAt(idx, tmpColor.setHex(b.color)));
+        if (busBodyIM.instanceColor) busBodyIM.instanceColor.needsUpdate = true;
+        busBodyIM.castShadow = true;
+        scene.add(busBodyIM, busGlassIM);
+      }
+    }
+
     const trafficPositions = [];
 
     function update(timeSec, dt) {
+      // 0) Update Dynamic Indian Auto-Rickshaws & TSRTC / DPS Buses on 1:1 Roads
+      if (autoBodyIM && autoList.length) {
+        for (let i = 0; i < autoList.length; i++) {
+          const a = autoList[i];
+          a.t = (a.t + a.dir * a.speedNorm * dt + 1) % 1;
+          const x = a.s.ax + (a.s.bx - a.s.ax) * a.t + a.offX;
+          const z = a.s.az + (a.s.bz - a.s.az) * a.t + a.offZ;
+          dummy.position.set(x, 0.72, z);
+          dummy.rotation.set(0, a.heading, 0);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          autoBodyIM.setMatrixAt(i, dummy.matrix);
+          dummy.position.set(x, 1.56, z);
+          dummy.updateMatrix();
+          autoCanopyIM.setMatrixAt(i, dummy.matrix);
+        }
+        autoBodyIM.instanceMatrix.needsUpdate = true;
+        autoCanopyIM.instanceMatrix.needsUpdate = true;
+      }
+      if (busBodyIM && busList.length) {
+        for (let i = 0; i < busList.length; i++) {
+          const b = busList[i];
+          b.t = (b.t + b.dir * b.speedNorm * dt + 1) % 1;
+          const x = b.s.ax + (b.s.bx - b.s.ax) * b.t + b.offX;
+          const z = b.s.az + (b.s.bz - b.s.az) * b.t + b.offZ;
+          dummy.position.set(x, 1.55, z);
+          dummy.rotation.set(0, b.heading, 0);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          busBodyIM.setMatrixAt(i, dummy.matrix);
+          dummy.position.set(x, 2.05, z);
+          dummy.updateMatrix();
+          busGlassIM.setMatrixAt(i, dummy.matrix);
+        }
+        busBodyIM.instanceMatrix.needsUpdate = true;
+        busGlassIM.instanceMatrix.needsUpdate = true;
+      }
       // 1) Update Cars
       for (let i = 0; i < cars.length; i++) {
         const c = cars[i];
@@ -618,7 +757,7 @@ window.PTFSLivingWorld = (() => {
       }
     }
 
-    return { update, trafficPositions };
+    return { update, trafficPositions, addDynamicHydTraffic };
   }
 
   return { buildLivingWorld };

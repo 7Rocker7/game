@@ -74,6 +74,44 @@
   const hangarCoins = document.getElementById('hangar-coins');
   const btnSandboxUnlock = document.getElementById('btn-sandbox-unlock');
 
+  // GTA 5 Character, Airport Check-In & Bag DOM refs
+  const btnFootMode = document.getElementById('btn-foot-mode');
+  const btnInventory = document.getElementById('btn-inventory');
+  const gtaPrompt = document.getElementById('gta-prompt');
+  const gtaFootBar = document.getElementById('gta-foot-bar');
+  const gtaFootLabel = document.getElementById('gta-foot-label');
+  const gtaStaminaFill = document.getElementById('gta-stamina-fill');
+
+  const avatarModal = document.getElementById('avatar-modal');
+  const btnCloseAvatar = document.getElementById('btn-close-avatar');
+  const pickMale = document.getElementById('pick-male');
+  const pickFemale = document.getElementById('pick-female');
+  const avatarNameInput = document.getElementById('avatar-name-input');
+  const avatarOutfitPills = document.getElementById('avatar-outfit-pills');
+  const btnStartFootSurya = document.getElementById('btn-start-foot-surya');
+  const btnStartFootRgia = document.getElementById('btn-start-foot-rgia');
+  const btnStartFlyNow = document.getElementById('btn-start-fly-now');
+
+  const checkinModal = document.getElementById('checkin-modal');
+  const btnCloseCheckin = document.getElementById('btn-close-checkin');
+  const ciTitle = document.getElementById('ci-title');
+  const ciSub = document.getElementById('ci-sub');
+  const ciRoute = document.getElementById('ci-route');
+  const ciSeat = document.getElementById('ci-seat');
+  const bpCode = document.getElementById('bp-code');
+  const bpPax = document.getElementById('bp-pax');
+  const bpRoute = document.getElementById('bp-route');
+  const bpSeat = document.getElementById('bp-seat');
+  const btnIssuePass = document.getElementById('btn-issue-pass');
+  const btnWalkToGate = document.getElementById('btn-walk-to-gate');
+  const btnBoardFlight = document.getElementById('btn-board-flight');
+
+  const inventoryModal = document.getElementById('inventory-modal');
+  const btnCloseInv = document.getElementById('btn-close-inv');
+  const btnOpenAvatarEdit = document.getElementById('btn-open-avatar-edit');
+  const invCoins = document.getElementById('inv-coins');
+  const invGrid = document.getElementById('inv-grid');
+
   const radarPanel = document.getElementById('radar-panel');
   const radarCanvas = document.getElementById('radar-canvas');
   const rctx = radarCanvas.getContext('2d');
@@ -111,7 +149,7 @@
   scene.background = new THREE.Color(0x9bc4e8);
   scene.fog = new THREE.FogExp2(0xc7dff2, 0.00014);
 
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.3, 18000);
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.3, 36000);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -120,7 +158,7 @@
   renderer.outputEncoding = THREE.sRGBEncoding;
   root.appendChild(renderer.domElement);
 
-  const skyGeo = new THREE.SphereGeometry(16500, 28, 18);
+  const skyGeo = new THREE.SphereGeometry(32000, 28, 18);
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -161,7 +199,7 @@
   for (let i = 0; i < starCount; i++) {
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(0.08 + Math.random() * 0.92);
-    const r = 15400;
+    const r = 30000;
     starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
     starPos[i * 3 + 1] = r * Math.cos(phi);
     starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
@@ -343,6 +381,7 @@
 
   let namedLandmarks = [...worldState.worldLandmarks];
   let collidableBoxes = [];
+  let hydStreetProps = null;
 
   async function loadAllCities() {
     const wallBuckets = { glass: [], darkglass: [], artdeco: [], limestone: [], brick: [], steel: [] };
@@ -372,21 +411,26 @@
           const data = await res.json();
           return {
             region,
+            raw: data,
             buildings: data.buildings || [],
             lakes: data.lakes || [],
             roads: data.roads || [],
           };
         } catch {
-          return { region, buildings: [], lakes: [], roads: [] };
+          return { region, raw: null, buildings: [], lakes: [], roads: [] };
         }
       })
     );
 
     const INDIA_STYLE_CYCLE = ['limestone', 'artdeco', 'limestone', 'brick', 'artdeco'];
 
-    for (const { region, buildings, lakes, roads } of results) {
+    for (const { region, raw, buildings, lakes, roads } of results) {
       const ox = region.offsetX;
       const oz = region.offsetZ;
+      if (region.id === 'hyderabad' && raw) {
+        hydStreetProps = window.PTFSHydProps?.buildStreetscape(scene, raw, ox, oz) || null;
+        livingState.addDynamicHydTraffic?.(raw.roads, ox, oz);
+      }
 
       // Render OSM lakes (e.g., Hyderabad Deccan lakes)
       for (const lk of lakes) {
@@ -426,8 +470,8 @@
           prevZ = z2;
           if (len < 2) continue;
           if (region.id === 'hyderabad') {
-            if (mx > -3050 && mx < -750 && mz > 1130 && mz < 1600) continue; // Keep RGIA runways clean
-            if (Math.abs(mx - 2498) < 160 && Math.abs(mz + 2858) < 520) continue; // Keep VNDG strip clean
+            if (mx > -7950 && mx < -3250 && mz > 6420 && mz < 7560) continue; // Keep 1:1 RGIA runways & apron clean
+            if (mx > 7540 && mx < 8640 && mz > -1380 && mz < -1020) continue; // Keep 1:1 VNDG strip clean
           }
           const segGeo = new THREE.PlaneGeometry(rw, len + rw * 0.42);
           segGeo.rotateX(-Math.PI / 2);
@@ -461,8 +505,8 @@
         }
         if (region.id === 'hyderabad') {
           if (b.n === 'Delhi Public School' || b.n === 'Charminar' || b.n === 'International Departures Terminal') continue;
-          if (b.cx > -3100 && b.cx < -700 && b.cz > 960 && b.cz < 1620) continue; // RGIA runways/apron clear
-          if (Math.abs(b.cx - 2498) < 180 && Math.abs(b.cz + 2858) < 550) continue; // Nadergul Airfield strip clear
+          if (b.cx > -7950 && b.cx < -3250 && b.cz > 6420 && b.cz < 7560) continue; // RGIA 1:1 runways/apron clear
+          if (b.cx > 7540 && b.cx < 8640 && b.cz > -1380 && b.cz < -1020) continue; // Nadergul Airfield 1:1 strip clear
         }
 
         if (b.n === 'One World Trade Center' && b.s === 'owtc') {
@@ -710,6 +754,12 @@
   function selectAircraft(idx) {
     flight.vehicleMode = 'plane';
     aircraftIndex = (idx + window.PTFSAircraft.CATALOG.length) % window.PTFSAircraft.CATALOG.length;
+    if (gta) {
+      gta.foot.active = false;
+      gta.setVisible(false);
+    }
+    if (gtaFootBar) gtaFootBar.hidden = true;
+    if (btnFootMode) btnFootMode.textContent = 'Step Out [F]';
     if (activeCarRig) {
       aircraftRoot.remove(activeCarRig.group);
       activeCarRig = null;
@@ -769,10 +819,334 @@
 
     hudAircraft.textContent = `${activeCarRig.meta.name} · CAR`;
     if (btnCarMode) btnCarMode.textContent = 'Respawn Car [K]';
+    if (gta) {
+      gta.foot.active = false;
+      gta.setVisible(false);
+      gta.clearParkedCar();
+    }
+    if (gtaFootBar) gtaFootBar.hidden = true;
     syncButtons();
     resetTrails(flight.pos);
-    showToast(`RESPAWNED CAR: ${activeCarRig.meta.name.toUpperCase()} — [W/S] DRIVE · [A/D] STEER · [K] RESPAWN · [X] FLY`);
+    showToast(`RESPAWNED CAR: ${activeCarRig.meta.name.toUpperCase()} — [W/S] DRIVE · [A/D] STEER · [F] STEP OUT · [K] CAR · [X] FLY`);
   }
+
+  // --- GTA 5 CHARACTER, AIRPORT CHECK-IN, BAG & GENDER AVATAR CONTROLLER ---
+  let activeCheckinStation = null;
+  let parkedPlaneState = null;
+
+  const gta = window.PTFSPlayerGTA
+    ? window.PTFSPlayerGTA.createSystem(scene, {
+        summonCar() {
+          if (flight.vehicleMode === 'foot') {
+            spawnCar(carIndex, {
+              preset: {
+                x: gta.foot.pos.x + 3.5,
+                yElev: findGroundSurface(gta.foot.pos.x + 3.5, gta.foot.pos.z)?.yElev ?? 0.28,
+                z: gta.foot.pos.z,
+                hdgDeg: (gta.foot.heading * 180) / Math.PI,
+              },
+            });
+            inventoryModal.hidden = true;
+          } else {
+            spawnCar(carIndex, { dropHere: true });
+          }
+        },
+      })
+    : null;
+
+  function enterFootMode(opts = {}) {
+    if (!gta) return;
+    if (flight.vehicleMode === 'plane' && !flight.onGround && !opts.preset) {
+      showToast('LAND & SLOW BELOW 20 KT TO STEP OUT [F]');
+      return;
+    }
+    if (flight.vehicleMode === 'car' && activeCarRig && !opts.preset) {
+      gta.setParkedCar(activeCarRig.meta.id, flight.pos.x, flight.pos.y, flight.pos.z, flight.heading);
+      aircraftRoot.remove(activeCarRig.group);
+      activeCarRig = null;
+    } else if (flight.vehicleMode === 'plane' && activeRig && flight.onGround && !opts.preset) {
+      parkedPlaneState = {
+        idx: aircraftIndex,
+        x: flight.pos.x,
+        y: flight.pos.y,
+        z: flight.pos.z,
+        heading: flight.heading,
+      };
+    }
+
+    if (opts.preset) {
+      const yG = findGroundSurface(opts.preset.x, opts.preset.z)?.yElev ?? opts.preset.y ?? 0.25;
+      gta.foot.pos.set(opts.preset.x, yG, opts.preset.z);
+      gta.foot.heading = ((opts.preset.hdgDeg || 0) * Math.PI) / 180;
+      gta.foot.camYaw = gta.foot.heading;
+      if (opts.withParkedCar) {
+        const cx = opts.preset.x + 5.5;
+        const cz = opts.preset.z + 2.5;
+        const cy = findGroundSurface(cx, cz)?.yElev ?? 0.28;
+        gta.setParkedCar(window.PTFSVehicles.CAR_CATALOG[carIndex].id, cx, cy, cz, gta.foot.heading);
+      }
+    } else {
+      const lx = flight.pos.x - Math.cos(flight.heading) * 3.8;
+      const lz = flight.pos.z + Math.sin(flight.heading) * 3.8;
+      const yG = findGroundSurface(lx, lz)?.yElev ?? Math.max(0.25, flight.pos.y - 1.5);
+      gta.foot.pos.set(lx, yG, lz);
+      gta.foot.camYaw = flight.heading;
+      gta.foot.heading = flight.heading;
+    }
+
+    gta.foot.active = true;
+    gta.foot.velY = 0;
+    gta.foot.onGround = true;
+    gta.foot.speed = 0;
+    gta.setVisible(true);
+
+    flight.vehicleMode = 'foot';
+    flight.pos.copy(gta.foot.pos);
+    flight.speedKt = 0;
+    flight.targetThrottlePct = 0;
+    flight.spoolPct = 0;
+    flight.onGround = true;
+
+    if (gtaFootBar) gtaFootBar.hidden = false;
+    if (gtaFootLabel) gtaFootLabel.textContent = `${gta.profile.name.toUpperCase()} · ON FOOT`;
+    if (btnFootMode) btnFootMode.textContent = 'Enter Vehicle [F]';
+    hudAircraft.textContent = `${gta.profile.name} · ON FOOT`;
+    syncButtons();
+    showToast(`${gta.profile.name.toUpperCase()} ON FOOT — [WASD] WALK · [SHIFT] RUN · [SPACE] JUMP · [F] CAR/PLANE`);
+  }
+
+  function boardParkedPlaneOrDefault() {
+    if (gta) {
+      gta.foot.active = false;
+      gta.setVisible(false);
+    }
+    if (gtaFootBar) gtaFootBar.hidden = true;
+    if (btnFootMode) btnFootMode.textContent = 'Step Out [F]';
+    if (parkedPlaneState) {
+      selectAircraft(parkedPlaneState.idx);
+      flight.pos.set(parkedPlaneState.x, parkedPlaneState.y, parkedPlaneState.z);
+      flight.heading = parkedPlaneState.heading;
+      parkedPlaneState = null;
+    } else {
+      const vohsGateIdx = SPAWN_PRESETS.findIndex((p) => p.name.includes('VOHS'));
+      selectAircraft(aircraftIndex);
+      spawnAtPreset(vohsGateIdx >= 0 ? vohsGateIdx : 0);
+    }
+  }
+
+  function openCheckInModal(st) {
+    if (!gta || !checkinModal) return;
+    activeCheckinStation = st || window.PTFSPlayerGTA.CHECKIN_STATIONS[0];
+    if (ciTitle) ciTitle.textContent = activeCheckinStation.name;
+    if (ciSub) ciSub.textContent = activeCheckinStation.sub;
+    const bp = gta.profile.boardingPass;
+    if (bpCode) bpCode.textContent = bp ? `${bp.flightNo} · CONFIRMED` : 'CHECK IN BELOW';
+    if (bpPax) bpPax.textContent = `${gta.profile.name} (${gta.profile.gender.toUpperCase()})`;
+    if (bpRoute) bpRoute.textContent = bp ? bp.route : 'Ready for Bag Drop';
+    if (bpSeat) bpSeat.textContent = bp ? `${bp.seat} · GATE ${bp.gate}` : `Gate ${activeCheckinStation.code}`;
+    checkinModal.hidden = false;
+  }
+
+  function renderInventoryModal() {
+    if (!gta || !invGrid) return;
+    const coins = missionEngine?.getCareer()?.coins ?? 0;
+    if (invCoins) invCoins.textContent = `🪙 ${coins}`;
+    invGrid.innerHTML = '';
+
+    for (const item of gta.ITEM_CATALOG) {
+      const ownedQty = gta.profile.bag[item.id] || 0;
+      const isEquipped = item.equipKey ? gta.profile.equipped[item.equipKey] : false;
+      const card = document.createElement('div');
+      card.className = 'inv-card';
+      card.innerHTML = `
+        <div>
+          <div class="inv-head">
+            <span class="inv-name">${item.icon} ${item.name}</span>
+            <span class="inv-qty">${item.category === 'gear' && ownedQty > 0 ? (isEquipped ? 'EQUIPPED' : 'OWNED') : `x${ownedQty}`}</span>
+          </div>
+          <p class="inv-desc">${item.desc}</p>
+        </div>
+        <button class="action-btn">${
+          ownedQty > 0 && item.equipKey ? (isEquipped ? 'Remove' : 'Equip on Avatar')
+          : ownedQty > 0 && item.category === 'consumable' ? 'Consume Boost'
+          : item.id === 'carkeys' ? 'Summon Car Here'
+          : item.price > 0 ? `Buy · 🪙 ${item.price}`
+          : 'Active Item'
+        }</button>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        if (ownedQty <= 0 && item.price > 0) {
+          const curCoins = missionEngine?.getCareer()?.coins ?? 0;
+          if (curCoins < item.price) {
+            showToast(`NEED ${item.price - curCoins} MORE COINS — COMPLETE MISSIONS OR CHECK IN!`);
+            return;
+          }
+          missionEngine.awardCoins(-item.price);
+          gta.addItem(item.id, 1);
+          if (item.equipKey) {
+            gta.useOrEquipItem(item.id);
+          }
+          window.PTFSSound?.playCoin();
+          showToast(`BOUGHT ${item.icon} ${item.name.toUpperCase()}!`);
+          renderInventoryModal();
+          return;
+        }
+        const res = gta.useOrEquipItem(item.id);
+        if (res?.msg) showToast(res.msg);
+        renderInventoryModal();
+      });
+      invGrid.appendChild(card);
+    }
+
+    if (gta.profile.boardingPass) {
+      const bp = gta.profile.boardingPass;
+      const bpCard = document.createElement('div');
+      bpCard.className = 'inv-card';
+      bpCard.innerHTML = `
+        <div>
+          <div class="inv-head">
+            <span class="inv-name">🎫 Boarding Pass ${bp.flightNo}</span>
+            <span class="inv-qty">ACTIVE</span>
+          </div>
+          <p class="inv-desc">${bp.route}<br>Passenger: ${bp.passenger} · Seat ${bp.seat}</p>
+        </div>
+        <button class="action-btn">Fast-Board Flight ✈️</button>
+      `;
+      bpCard.querySelector('button').addEventListener('click', () => {
+        inventoryModal.hidden = true;
+        boardParkedPlaneOrDefault();
+      });
+      invGrid.prepend(bpCard);
+    }
+  }
+
+  function handleContextAction() {
+    if (!gta) return;
+    if (flight.vehicleMode === 'foot') {
+      const ctx = gta.getNearestContext(gta.foot.pos);
+      if (ctx?.type === 'checkin') {
+        openCheckInModal(ctx.station);
+        return;
+      }
+      if (ctx?.type === 'chai') {
+        gta.foot.stamina = 100;
+        gta.foot.boostUntilSec = clock.elapsedTime + 20;
+        window.PTFSSound?.playCoin();
+        showToast(`🍵 IRANI CHAI AT ${ctx.stall.name.toUpperCase()} — FULL STAMINA BOOST!`);
+        return;
+      }
+      if (ctx?.type === 'car') {
+        spawnCar(carIndex, {
+          preset: {
+            x: ctx.carState.x,
+            yElev: ctx.carState.y,
+            z: ctx.carState.z,
+            hdgDeg: (ctx.carState.heading * 180) / Math.PI,
+          },
+        });
+        return;
+      }
+      if (parkedPlaneState && Math.hypot(gta.foot.pos.x - parkedPlaneState.x, gta.foot.pos.z - parkedPlaneState.z) < 22) {
+        boardParkedPlaneOrDefault();
+        return;
+      }
+      showToast('WALK NEAR A CHECK-IN DESK, CAR OR PLANE — OR PRESS [K] FOR CAR');
+    } else if (flight.vehicleMode === 'car') {
+      enterFootMode();
+    } else {
+      if (flight.onGround && Math.abs(flight.speedKt) < 25) enterFootMode();
+      else showToast('LAND & SLOW BELOW 25 KT FIRST TO STEP OUT [F]');
+    }
+  }
+
+  function syncAvatarModalUI() {
+    if (!gta) return;
+    const g = gta.profile.gender;
+    pickMale?.classList.toggle('active', g === 'male');
+    pickFemale?.classList.toggle('active', g === 'female');
+    if (avatarNameInput) avatarNameInput.value = gta.profile.name;
+    avatarOutfitPills?.querySelectorAll('.tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.outfit === gta.profile.outfit);
+    });
+  }
+
+  if (gta && avatarModal) {
+    pickMale?.addEventListener('click', () => {
+      const nextName = (!avatarNameInput.value || avatarNameInput.value === 'Capt. Diya') ? 'Capt. Aryan' : avatarNameInput.value;
+      gta.setProfileDetails({ gender: 'male', name: nextName });
+      syncAvatarModalUI();
+    });
+    pickFemale?.addEventListener('click', () => {
+      const nextName = (!avatarNameInput.value || avatarNameInput.value === 'Capt. Aryan') ? 'Capt. Diya' : avatarNameInput.value;
+      gta.setProfileDetails({ gender: 'female', name: nextName });
+      syncAvatarModalUI();
+    });
+    avatarOutfitPills?.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        gta.setProfileDetails({ outfit: btn.dataset.outfit });
+        syncAvatarModalUI();
+      });
+    });
+    const commitAvatarForm = () => {
+      const nm = avatarNameInput?.value.trim() || (gta.profile.gender === 'female' ? 'Capt. Diya' : 'Capt. Aryan');
+      gta.setProfileDetails({ chosen: true, name: nm });
+      window.PTFSSound?.unlock();
+      if (gtaFootLabel) gtaFootLabel.textContent = `${nm.toUpperCase()} · ON FOOT`;
+    };
+    btnCloseAvatar?.addEventListener('click', () => { commitAvatarForm(); avatarModal.hidden = true; });
+    btnStartFootSurya?.addEventListener('click', () => {
+      commitAvatarForm();
+      avatarModal.hidden = true;
+      enterFootMode({ preset: { x: -26000 + 2850, y: 0.25, z: 2000 - 1350 + 130, hdgDeg: 0 }, withParkedCar: true });
+    });
+    btnStartFootRgia?.addEventListener('click', () => {
+      commitAvatarForm();
+      avatarModal.hidden = true;
+      enterFootMode({ preset: { x: -26000 - 6124, y: 2.5, z: 2000 + 6514, hdgDeg: 180 }, withParkedCar: false });
+    });
+    btnStartFlyNow?.addEventListener('click', () => {
+      commitAvatarForm();
+      avatarModal.hidden = true;
+      showToast(`WELCOME BACK, ${gta.profile.name.toUpperCase()}!`);
+    });
+  }
+
+  btnFootMode?.addEventListener('click', handleContextAction);
+  gtaPrompt?.addEventListener('click', handleContextAction);
+  btnInventory?.addEventListener('click', () => {
+    if (!inventoryModal) return;
+    inventoryModal.hidden = !inventoryModal.hidden;
+    if (!inventoryModal.hidden) renderInventoryModal();
+  });
+  btnCloseInv?.addEventListener('click', () => { inventoryModal.hidden = true; });
+  btnOpenAvatarEdit?.addEventListener('click', () => {
+    inventoryModal.hidden = true;
+    syncAvatarModalUI();
+    avatarModal.hidden = false;
+  });
+  btnCloseCheckin?.addEventListener('click', () => { checkinModal.hidden = true; });
+  btnIssuePass?.addEventListener('click', () => {
+    if (!gta) return;
+    const bp = gta.issueBoardingPass(ciRoute.value, ciSeat.value, activeCheckinStation?.code || 'VOHS', activeCheckinStation?.name || 'RGIA');
+    missionEngine?.awardCoins(50, 'Airport Check-In');
+    window.PTFSSound?.playMissionComplete();
+    if (bpCode) bpCode.textContent = `${bp.flightNo} · ISSUED`;
+    if (bpPax) bpPax.textContent = `${bp.passenger} (${bp.gender})`;
+    if (bpRoute) bpRoute.textContent = bp.route;
+    if (bpSeat) bpSeat.textContent = `${bp.seat} · GATE D1`;
+  });
+  btnWalkToGate?.addEventListener('click', () => {
+    checkinModal.hidden = true;
+    const gp = activeCheckinStation?.gatePos || { x: -26000 - 6214, y: 2.5, z: 2000 + 6685, hdgDeg: 180 };
+    enterFootMode({ preset: gp, withParkedCar: false });
+    parkedPlaneState = { idx: aircraftIndex, x: gp.x + 12, y: 2.5 + (activeRig?.meta.gearOffset || 2.3), z: gp.z, heading: Math.PI };
+    aircraftRoot.position.set(parkedPlaneState.x, parkedPlaneState.y, parkedPlaneState.z);
+    aircraftRoot.rotation.set(0, -Math.PI, 0);
+  });
+  btnBoardFlight?.addEventListener('click', () => {
+    checkinModal.hidden = true;
+    boardParkedPlaneOrDefault();
+  });
 
   const TRAIL_LEN = 80;
   function createTrail() {
@@ -876,18 +1250,18 @@
     },
     {
       tag: 'HYDERABAD', isGate: false, isAir: true,
-      name: 'Hyderabad · RGIA, RCI, DRDO & DPS Nadergul', desc: 'Airborne over RGIA facing RCI Township, DPS Nadergul & DRDO Kanchanbagh',
-      x: -14300, yElev: 185, z: 360, hdgDeg: 74,
+      name: 'Hyderabad · RGIA, RCI, DRDO & DPS Nadergul', desc: 'Airborne over 1:1 RGIA Shamshabad facing RCI Township, DPS Nadergul & DRDO',
+      x: -26000 - 7800, yElev: 185, z: 2000 + 7120, hdgDeg: 89,
     },
     {
       tag: 'HYDERABAD', isGate: false, isAir: true,
-      name: 'Hyderabad · DPS Nadergul & RCI Corridor', desc: 'Low pass directly over DPS Nadergul Campus, lakes & RCI Vignyanakancha',
-      x: -11310, yElev: 120, z: -20, hdgDeg: 280,
+      name: 'Hyderabad · DPS Nadergul & Libra Ave Corridor', desc: 'Low pass directly over DPS Nadergul, Libra Avenue, Surya Township & RCI',
+      x: -26000 + 7800, yElev: 120, z: 2000 + 2650, hdgDeg: 278,
     },
     {
       tag: 'HYDERABAD', isGate: false, isAir: true,
       name: 'Hyderabad · Charminar & Hussain Sagar', desc: 'Airborne between Hussain Sagar Buddha Statue, Durgam Bridge & Charminar',
-      x: -13500, yElev: 195, z: -2950, hdgDeg: 175,
+      x: -26000 - 1150, yElev: 195, z: 2000 - 15100, hdgDeg: 178,
     },
   ];
 
@@ -896,7 +1270,7 @@
 
   function spawnAtPreset(idx) {
     activeSpawnIndex = idx;
-    if (flight.vehicleMode === 'car') selectAircraft(aircraftIndex);
+    if (flight.vehicleMode !== 'plane') selectAircraft(aircraftIndex);
     const sp = SPAWN_PRESETS[idx] || SPAWN_PRESETS[0];
     const gOff = activeRig ? (activeRig.meta.gearOffset || 2.3) : 2.3;
     flight.pos.set(sp.x, sp.isAir ? sp.yElev : sp.yElev + gOff, sp.z);
@@ -1440,10 +1814,11 @@
 
   document.addEventListener('keydown', (e) => {
     window.PTFSSound?.unlock();
+    if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
     const k = (e.key || '').toLowerCase();
     const code = e.code || '';
-    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k) ||
-        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k) ||
+        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(code)) {
       e.preventDefault();
     }
     input.keys.add(k);
@@ -1454,12 +1829,20 @@
     if (code === 'KeyV' || k === 'v') cycleView();
     else if (code === 'KeyR' || k === 'r') {
       if (flight.vehicleMode === 'car') spawnCar(carIndex, { dropHere: true });
+      else if (flight.vehicleMode === 'foot') enterFootMode({ preset: { x: gta.foot.pos.x, y: 0.25, z: gta.foot.pos.z, hdgDeg: 0 } });
       else spawnAtPreset(activeSpawnIndex);
     } else if (code === 'KeyK' || k === 'k') {
       spawnCar(carIndex, { dropHere: true });
     }
     else if (code === 'KeyZ' || k === 'z') sendCommandToPhone('zero');
-    else if (code === 'KeyF' || k === 'f') toggleFullscreen();
+    else if (code === 'KeyF' || k === 'f') handleContextAction();
+    else if ((code === 'KeyE' || k === 'e') && flight.vehicleMode === 'foot') handleContextAction();
+    else if (code === 'Tab' || k === 'tab') {
+      if (inventoryModal) {
+        inventoryModal.hidden = !inventoryModal.hidden;
+        if (!inventoryModal.hidden) renderInventoryModal();
+      }
+    }
     else if (code === 'KeyG' || k === 'g') toggleGear();
     else if (code === 'KeyY' || k === 'y') stepFlaps(1);
     else if (code === 'KeyH' || k === 'h') stepFlaps(-1);
@@ -1798,7 +2181,7 @@
 
   function detectCurrentRegion() {
     if (flight.pos.x > 2900) return worldState.REGIONS[1];
-    if (flight.pos.x < -8200) return worldState.REGIONS[3];
+    if (flight.pos.x < -11800) return worldState.REGIONS[3];
     if (flight.pos.x < -3000) return worldState.REGIONS[2];
     return worldState.REGIONS[0];
   }
@@ -1818,7 +2201,7 @@
       const dx = lm.cx - flight.pos.x;
       const dz = lm.cz - flight.pos.z;
       const dist = Math.hypot(dx, dz);
-      if (dist > 2800) continue;
+      if (dist > 5200) continue;
       const dot = dist > 1 ? (dx * fx + dz * fz) / dist : 1;
       const score = dist * (dot > 0.2 ? 0.72 : 1.15) * (lm.h > 200 ? 0.72 : 1.0);
       if (score < bestScore) { bestScore = score; best = { ...lm, dist: Math.round(dist) }; }
@@ -2134,6 +2517,7 @@
     const meta = activeRig ? activeRig.meta : window.PTFSAircraft.CATALOG[0];
     const flapCfg = FLAP_STEPS[flight.flapStep];
 
+    const isFootMode = flight.vehicleMode === 'foot' && Boolean(gta);
     const activePhone = isPhoneControlling();
 
     // 1) Read PTFS Controls (Phone OR Keyboard + Mouse Yoke)
@@ -2145,7 +2529,7 @@
       cmdPitchDeg = input.phonePitchDeg;
       cmdRollDeg = input.phoneRollDeg;
       if (input.phoneBrake) braking = true;
-    } else if (input.kbdEnabled) {
+    } else if (input.kbdEnabled && !isFootMode) {
       // PTFS Standard: W / E / + = Throttle Up; S / Q / - = Throttle Down / Reverse Thrust
       if (hasKey('w', 'KeyW') || hasKey('e', 'KeyE') || hasKey('=', 'Equal')) {
         flight.pushback = false;
@@ -2205,7 +2589,48 @@
     const yawCmd = (cmdRollDeg / 45) * 0.5;
     const stallKt = liftoffSpeedKt * 0.84;
 
-    if (isCarMode) {
+    if (isFootMode) {
+      flight.onGround = true;
+      flight.pushback = false;
+      flight.pitch = 0;
+      flight.gamma = 0;
+      flight.roll = 0;
+      const moveFwd =
+        (hasKey('w', 'KeyW') || hasKey('arrowup', 'ArrowUp') ? 1 : 0) -
+        (hasKey('s', 'KeyS') || hasKey('arrowdown', 'ArrowDown') ? 1 : 0);
+      const moveRight =
+        (hasKey('d', 'KeyD') || hasKey('arrowright', 'ArrowRight') ? 1 : 0) -
+        (hasKey('a', 'KeyA') || hasKey('arrowleft', 'ArrowLeft') ? 1 : 0);
+      const wantsSprint = hasKey('shift', 'ShiftLeft') || hasKey('shift', 'ShiftRight');
+      const wantsJump = hasKey(' ', 'Space');
+      if (input.mouseDrag) {
+        gta.foot.camYaw -= input.mouseNormX * 2.4 * dt;
+      }
+      gta.updateFoot(dt, timeSec, moveFwd, moveRight, wantsSprint, wantsJump, (x, z) => {
+        const sf = findGroundSurface(x, z);
+        return sf ? sf.yElev : 0.25;
+      });
+      flight.pos.copy(gta.foot.pos);
+      flight.heading = gta.foot.heading;
+      flight.speedKt = gta.foot.speed * 1.94384;
+      flight.verticalSpeedMps = gta.foot.velY;
+
+      if (gtaStaminaFill) gtaStaminaFill.style.width = `${Math.round(gta.foot.stamina)}%`;
+      const nearCtx = gta.getNearestContext(gta.foot.pos);
+      const nearPlane = parkedPlaneState && Math.hypot(gta.foot.pos.x - parkedPlaneState.x, gta.foot.pos.z - parkedPlaneState.z) < 22;
+      if (gtaPrompt) {
+        if (nearCtx) {
+          gtaPrompt.hidden = false;
+          gtaPrompt.textContent = nearCtx.label;
+        } else if (nearPlane) {
+          gtaPrompt.hidden = false;
+          gtaPrompt.textContent = 'Press [F] — Board Parked Aircraft';
+        } else {
+          gtaPrompt.hidden = true;
+        }
+      }
+    } else if (isCarMode) {
+      if (gtaPrompt) gtaPrompt.hidden = true;
       flight.onGround = true;
       flight.pushback = false;
       flight.pitch = 0;
@@ -2371,7 +2796,7 @@
       hudAlert.textContent = 'PULL UP — LOW ALTITUDE';
     }
 
-    if (flight.pos.y < (groundSurf ? groundDeckElev : (isCarMode ? 0.28 : 6))) {
+    if (!isFootMode && flight.pos.y < (groundSurf ? groundDeckElev : (isCarMode ? 0.28 : 6))) {
       flight.pos.y = groundSurf ? groundDeckElev : (isCarMode ? 0.28 : 6);
       if (flight.pitch < 0) flight.pitch *= 0.4;
       if (flight.gamma < 0) flight.gamma = 0;
@@ -2382,9 +2807,9 @@
       const dx = flight.pos.x - b.cx;
       const dz = flight.pos.z - b.cz;
       const dist = Math.hypot(dx, dz);
-      const safeR = b.r + (isCarMode ? 2.5 : 8);
+      const safeR = b.r + (isFootMode ? 1.2 : isCarMode ? 2.5 : 8);
       if (dist < safeR && flight.pos.y < b.h + 6) {
-        if (!isCarMode) {
+        if (!isCarMode && !isFootMode) {
           lowWarn = true;
           hudAlert.textContent = 'BUILDING PROXIMITY — CLIMB!';
         }
@@ -2392,19 +2817,31 @@
           const push = safeR - dist;
           flight.pos.x += (dx / dist) * push;
           flight.pos.z += (dz / dist) * push;
-          if (isCarMode) flight.speedKt *= 0.5;
-        } else if (!isCarMode) {
+          if (isFootMode && gta) {
+            gta.foot.pos.x = flight.pos.x;
+            gta.foot.pos.z = flight.pos.z;
+          } else if (isCarMode) {
+            flight.speedKt *= 0.5;
+          }
+        } else if (!isCarMode && !isFootMode) {
           flight.pos.y = b.h + 12;
         }
       }
     }
-    hudAlert.hidden = isCarMode || !lowWarn;
+    hudAlert.hidden = isCarMode || isFootMode || !lowWarn;
 
     // 3) Update Aircraft OR Car Rig & Contrails & Sound
-    aircraftRoot.position.copy(flight.pos);
-    aircraftRoot.rotation.order = 'YXZ';
-    aircraftRoot.rotation.set(flight.pitch, -flight.heading, -flight.roll);
-    aircraftRoot.updateMatrixWorld(true);
+    if (isFootMode && parkedPlaneState) {
+      aircraftRoot.position.set(parkedPlaneState.x, parkedPlaneState.y, parkedPlaneState.z);
+      aircraftRoot.rotation.order = 'YXZ';
+      aircraftRoot.rotation.set(0, -parkedPlaneState.heading, 0);
+      aircraftRoot.updateMatrixWorld(true);
+    } else if (!isFootMode) {
+      aircraftRoot.position.copy(flight.pos);
+      aircraftRoot.rotation.order = 'YXZ';
+      aircraftRoot.rotation.set(flight.pitch, -flight.heading, -flight.roll);
+      aircraftRoot.updateMatrixWorld(true);
+    }
 
     if (isCarMode && activeCarRig) {
       activeCarRig.update({
@@ -2430,14 +2867,14 @@
     }
 
     window.PTFSSound?.update({
-      throttleFrac: isCarMode ? Math.min(0.6, Math.abs(flight.speedKt / 110) * 0.45) : flight.targetThrottlePct / 100,
+      throttleFrac: isFootMode ? 0 : isCarMode ? Math.min(0.6, Math.abs(flight.speedKt / 110) * 0.45) : flight.targetThrottlePct / 100,
       speedKt: Math.abs(flight.speedKt),
       isProp: isCarMode || meta.id === 'skyhawk',
       onGround: flight.onGround,
       rainIntensity: currentRainIntensity,
     });
 
-    const showTrails = !isCarMode && !flight.onGround && flight.speedKt > 65;
+    const showTrails = !isCarMode && !isFootMode && !flight.onGround && flight.speedKt > 65;
     leftTrail.line.visible = showTrails;
     rightTrail.line.visible = showTrails;
     if (showTrails) {
@@ -2446,9 +2883,11 @@
       updateTrail(rightTrail, new THREE.Vector3(ro[0], ro[1], ro[2]).applyMatrix4(aircraftRoot.matrixWorld));
     }
 
-    // 4) Update World, Living World, Missions, Sky/Night/Atmosphere & Sun Shadow
+    // 4) Update World, Living World, Missions, Hyderabad Props, GTA Rings & Sky
     worldState.update(timeSec, dt);
     livingState.update(timeSec, dt);
+    hydStreetProps?.update(timeSec);
+    gta?.pulseStationRings(timeSec);
     missionEngine?.update({ dt, timeSec, flight, runwayUnder });
     skyMesh.position.copy(flight.pos);
     skyCelestialGroup.position.copy(flight.pos);
@@ -2545,7 +2984,33 @@
       ? Math.sin(timeSec * 45) * 0.08 * Math.min(1, Math.abs(flight.speedKt) / 100)
       : 0;
 
-    if (mode === 'PLANE') {
+    if (isFootMode) {
+      const cYaw = gta.foot.camYaw;
+      const dist = mode === 'COCKPIT' ? 0.15 : mode === 'CHASE' ? 4.4 : 6.4;
+      const ch = mode === 'COCKPIT' ? 1.62 : 2.35;
+      if (mode === 'COCKPIT') {
+        camPosTarget.set(flight.pos.x + Math.sin(flight.heading) * 0.12, flight.pos.y + 1.62, flight.pos.z - Math.cos(flight.heading) * 0.12);
+        camLookTarget.set(flight.pos.x + Math.sin(flight.heading) * 14, flight.pos.y + 1.5, flight.pos.z - Math.cos(flight.heading) * 14);
+        camera.position.copy(camPosTarget);
+        camera.lookAt(camLookTarget);
+        gta.setVisible(false);
+      } else {
+        gta.setVisible(true);
+        camPosTarget.set(
+          flight.pos.x - Math.sin(cYaw) * dist,
+          flight.pos.y + ch,
+          flight.pos.z + Math.cos(cYaw) * dist
+        );
+        camLookTarget.set(
+          flight.pos.x + Math.sin(cYaw) * 8,
+          flight.pos.y + 1.35,
+          flight.pos.z - Math.cos(cYaw) * 8
+        );
+        camera.position.lerp(camPosTarget, Math.min(1, 14 * dt));
+        camera.lookAt(camLookTarget);
+      }
+      aircraftRoot.visible = Boolean(parkedPlaneState);
+    } else if (mode === 'PLANE') {
       const dist = isCarMode ? carMeta.camDist : (meta.camDist || 30);
       const ch = isCarMode ? carMeta.camHeight : (meta.camHeight || 9.2);
       camPosTarget.set(
@@ -2693,7 +3158,9 @@
       const rDeg = Math.round((flight.roll * 180) / Math.PI);
       pillPitch.textContent = `P ${pDeg >= 0 ? '+' : ''}${pDeg}°`;
       pillRoll.textContent = `R ${rDeg >= 0 ? '+' : ''}${rDeg}°`;
-      pillState.textContent = isCarMode
+      pillState.textContent = isFootMode
+        ? 'ON FOOT · GTA'
+        : isCarMode
         ? `DRIVE · ${carMeta.badge}`
         : flight.pushback
         ? 'PUSHBACK'
@@ -2736,13 +3203,18 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  // Boot at Terminal Gate on Ground
+  // Boot at RGIA Gate / First-Launch GTA 6 Gender Selection
   selectAircraft(0);
-  spawnAtPreset(0);
+  const vohsGateStart = SPAWN_PRESETS.findIndex((p) => p.name.includes('VOHS'));
+  spawnAtPreset(vohsGateStart >= 0 ? vohsGateStart : 0);
   syncButtons();
   refreshCareerUI();
   loadAllCities();
   connectWS();
   updateSourceBadge();
+  if (gta && !gta.profile.chosen && avatarModal) {
+    syncAvatarModalUI();
+    avatarModal.hidden = false;
+  }
   animate();
 })();

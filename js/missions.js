@@ -4,7 +4,7 @@
  */
 window.PTFSMissions = (() => {
   const STORAGE_KEY = 'ptfs_career_v1';
-  const HX = -12600, HZ = -400;
+  const HX = -26000, HZ = 2000;
   const IX = -6000, IZ = -800;
   const DX = 6200, DZ = -800;
 
@@ -22,21 +22,21 @@ window.PTFSMissions = (() => {
     { id: 'fr_bom_2', x: IX - 360, y: 88, z: IZ - 450, label: 'Marine Drive Necklace' },
     { id: 'fr_bom_3', x: IX + 902, y: 78, z: IZ + 670, label: 'Gateway of India' },
     { id: 'fr_bom_4', x: IX + 1850, y: 135, z: IZ - 1120, label: 'Taj Mahal Crown' },
-    // Hyderabad Corridor
-    { id: 'fr_hyd_1', x: HX - 1900, y: 115, z: HZ + 1230, label: 'RGIA Shamshabad' },
-    { id: 'fr_hyd_2', x: HX - 120, y: 95, z: HZ + 380, label: 'RCI Township' },
-    { id: 'fr_hyd_3', x: HX + 1289, y: 82, z: HZ + 142, label: 'DPS Nadergul' },
-    { id: 'fr_hyd_4', x: HX + 2498, y: 95, z: HZ - 2858, label: 'Nadergul Airfield' },
-    { id: 'fr_hyd_5', x: HX + 120, y: 105, z: HZ - 1250, label: 'DRDO Kanchanbagh' },
-    { id: 'fr_hyd_6', x: HX - 885, y: 120, z: HZ - 1851, label: 'Charminar Old City' },
-    { id: 'fr_hyd_7', x: HX - 900, y: 110, z: HZ - 2750, label: 'Hussain Sagar Buddha' },
-    { id: 'fr_hyd_8', x: HX - 1720, y: 125, z: HZ - 2100, label: 'Durgam Cable Bridge' },
-    // Ground Street Coins (collectible while driving Cars through Hyderabad Colonies!)
-    { id: 'rd_hyd_surya', x: HX + 480, y: 2.5, z: HZ - 480, label: 'Surya Township Park' },
-    { id: 'rd_hyd_libra', x: HX + 980, y: 2.5, z: HZ - 520, label: 'Libra Avenue Plaza' },
-    { id: 'rd_hyd_naksh', x: HX + 1560, y: 2.5, z: HZ - 420, label: 'Nakshatra Colony' },
-    { id: 'rd_hyd_dps', x: HX + 1289, y: 2.5, z: HZ + 230, label: 'DPS Nadergul Gate' },
-    { id: 'rd_hyd_drdo', x: HX + 120, y: 2.5, z: HZ - 1250, label: 'DRDO Township Lawn' },
+    // Unified 1:1 Hyderabad Corridor
+    { id: 'fr_hyd_1', x: HX - 5546, y: 125, z: HZ + 7346, label: 'RGIA Shamshabad' },
+    { id: 'fr_hyd_2', x: HX + 920, y: 105, z: HZ + 3513, label: 'RCI Township' },
+    { id: 'fr_hyd_3', x: HX + 6357, y: 92, z: HZ + 2967, label: 'DPS Nadergul' },
+    { id: 'fr_hyd_4', x: HX + 8086, y: 95, z: HZ - 1202, label: 'Nadergul Airfield' },
+    { id: 'fr_hyd_5', x: HX + 2651, y: 115, z: HZ - 5019, label: 'DRDO Kanchanbagh' },
+    { id: 'fr_hyd_6', x: HX - 1100, y: 125, z: HZ - 7396, label: 'Charminar Old City' },
+    { id: 'fr_hyd_7', x: HX - 1240, y: 115, z: HZ - 14320, label: 'Hussain Sagar Buddha' },
+    { id: 'fr_hyd_8', x: HX - 9580, y: 125, z: HZ - 15050, label: 'Durgam Cable Bridge' },
+    // Ground Street Coins (collectible while driving Cars through 1:1 Hyderabad Colonies!)
+    { id: 'rd_hyd_surya', x: HX + 2850, y: 2.5, z: HZ - 1350, label: 'Surya Township Park' },
+    { id: 'rd_hyd_libra', x: HX + 6532, y: 2.5, z: HZ + 1620, label: 'Libra Avenue Plaza' },
+    { id: 'rd_hyd_naksh', x: HX + 1224, y: 2.5, z: HZ - 1891, label: 'Nakshatra Colony' },
+    { id: 'rd_hyd_dps', x: HX + 6357, y: 2.5, z: HZ + 3055, label: 'DPS Nadergul Gate' },
+    { id: 'rd_hyd_drdo', x: HX + 2651, y: 2.5, z: HZ - 4720, label: 'DRDO Township Lawn' },
   ];
 
   const MISSIONS = [
@@ -46,15 +46,15 @@ window.PTFSMissions = (() => {
       title: 'Hyderabad Tour: RGIA → DPS Nadergul → DRDO',
       desc: 'Depart VOHS and fly through sky rings over RCI Township, DPS Nadergul, DRDO Kanchanbagh, Charminar & Hussain Sagar!',
       rewardCoins: 240,
-      parSec: 155,
-      spawn: { x: HX - 2650, y: 125, z: HZ + 1230, hdgDeg: 90, airborne: true, speedKt: 215 },
+      parSec: 230,
+      spawn: { x: HX - 8200, y: 145, z: HZ + 7346, hdgDeg: 89, airborne: true, speedKt: 245 },
       steps: [
-        { type: 'ring', name: 'RGIA Wave Terminal', x: HX - 1550, y: 105, z: HZ + 1020, r: 66 },
-        { type: 'ring', name: 'RCI Township Vignyanakancha', x: HX - 120, y: 98, z: HZ + 380, r: 64 },
-        { type: 'ring', name: 'DPS Nadergul Campus', x: HX + 1289, y: 82, z: HZ + 142, r: 64 },
-        { type: 'ring', name: 'DRDO Township Kanchanbagh', x: HX + 120, y: 105, z: HZ - 1250, r: 64 },
-        { type: 'ring', name: 'Charminar Historic Arch', x: HX - 885, y: 115, z: HZ - 1851, r: 64 },
-        { type: 'ring', name: 'Hussain Sagar Buddha', x: HX - 900, y: 105, z: HZ - 2750, r: 68 },
+        { type: 'ring', name: 'RGIA Wave Terminal', x: HX - 6124, y: 110, z: HZ + 6547, r: 72 },
+        { type: 'ring', name: 'RCI Township Vignyanakancha', x: HX + 920, y: 110, z: HZ + 3513, r: 70 },
+        { type: 'ring', name: 'DPS Nadergul Campus', x: HX + 6357, y: 98, z: HZ + 2967, r: 70 },
+        { type: 'ring', name: 'DRDO Township Kanchanbagh', x: HX + 2651, y: 118, z: HZ - 5019, r: 70 },
+        { type: 'ring', name: 'Charminar Historic Arch', x: HX - 1100, y: 120, z: HZ - 7396, r: 70 },
+        { type: 'ring', name: 'Hussain Sagar Buddha', x: HX - 1240, y: 115, z: HZ - 14320, r: 76 },
       ],
     },
     {
@@ -63,14 +63,14 @@ window.PTFSMissions = (() => {
       title: 'Airport Hopper: RGIA (VOHS) → Nadergul',
       desc: 'Take off from RGIA Shamshabad, overfly RCI & DPS Nadergul, and land cleanly at Nadergul Aviation Academy!',
       rewardCoins: 280,
-      parSec: 170,
+      parSec: 210,
       spawn: { airportCode: 'VOHS', onGroundRunway: true },
       steps: [
-        { type: 'ring', name: 'Climb Out Over VOHS', x: HX - 920, y: 95, z: HZ + 1080, r: 70 },
-        { type: 'ring', name: 'RCI Township Waypoint', x: HX - 120, y: 95, z: HZ + 380, r: 66 },
-        { type: 'ring', name: 'DPS Nadergul Flyby', x: HX + 1289, y: 82, z: HZ + 142, r: 66 },
-        { type: 'ring', name: 'Final Approach Nadergul', x: HX + 2150, y: 52, z: HZ - 2100, r: 64 },
-        { type: 'land', name: 'Land at Nadergul Airfield (VNDG)', airportCode: 'VNDG', x: HX + 2498, y: 3, z: HZ - 2858, r: 320 },
+        { type: 'ring', name: 'Climb Out Over VOHS', x: HX - 2200, y: 115, z: HZ + 6200, r: 75 },
+        { type: 'ring', name: 'RCI Township Waypoint', x: HX + 920, y: 110, z: HZ + 3513, r: 70 },
+        { type: 'ring', name: 'DPS Nadergul Flyby', x: HX + 6357, y: 95, z: HZ + 2967, r: 70 },
+        { type: 'ring', name: 'Final Approach Nadergul', x: HX + 7200, y: 55, z: HZ - 1280, r: 68 },
+        { type: 'land', name: 'Land at Nadergul Airfield (VNDG)', airportCode: 'VNDG', x: HX + 8086, y: 3, z: HZ - 1202, r: 340 },
       ],
     },
     {
@@ -79,15 +79,15 @@ window.PTFSMissions = (() => {
       title: 'VIP City Sweep & RGIA Touchdown',
       desc: 'Escort past Durgam Cheruvu Cable Bridge, Charminar & DRDO Kanchanbagh, then land at Hyderabad RGIA (VOHS)!',
       rewardCoins: 340,
-      parSec: 175,
-      spawn: { x: HX - 2400, y: 175, z: HZ - 2450, hdgDeg: 112, airborne: true, speedKt: 235 },
+      parSec: 260,
+      spawn: { x: HX - 11200, y: 210, z: HZ - 15400, hdgDeg: 105, airborne: true, speedKt: 260 },
       steps: [
-        { type: 'ring', name: 'Durgam Cheruvu Bridge', x: HX - 1720, y: 120, z: HZ - 2100, r: 64 },
-        { type: 'ring', name: 'Hussain Sagar Waterfront', x: HX - 900, y: 115, z: HZ - 2750, r: 66 },
-        { type: 'ring', name: 'Charminar & Old City', x: HX - 885, y: 118, z: HZ - 1851, r: 64 },
-        { type: 'ring', name: 'DRDO Kanchanbagh Checkpoint', x: HX + 120, y: 110, z: HZ - 1250, r: 64 },
-        { type: 'ring', name: 'VOHS RWY 27R Final', x: HX - 820, y: 48, z: HZ + 1230, r: 68 },
-        { type: 'land', name: 'Land on RGIA Runway (VOHS)', airportCode: 'VOHS', x: HX - 1900, y: 3, z: HZ + 1230, r: 520 },
+        { type: 'ring', name: 'Durgam Cheruvu Bridge', x: HX - 9580, y: 125, z: HZ - 15050, r: 72 },
+        { type: 'ring', name: 'Hussain Sagar Waterfront', x: HX - 1240, y: 125, z: HZ - 14320, r: 72 },
+        { type: 'ring', name: 'Charminar & Old City', x: HX - 1100, y: 120, z: HZ - 7396, r: 70 },
+        { type: 'ring', name: 'DRDO Kanchanbagh Checkpoint', x: HX + 2651, y: 118, z: HZ - 5019, r: 70 },
+        { type: 'ring', name: 'VOHS RWY 27L Final', x: HX - 2200, y: 58, z: HZ + 7300, r: 74 },
+        { type: 'land', name: 'Land on RGIA Runway (VOHS)', airportCode: 'VOHS', x: HX - 5546, y: 3, z: HZ + 7346, r: 650 },
       ],
     },
     {

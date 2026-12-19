@@ -618,21 +618,21 @@ window.PTFSIndiaScenery = (() => {
       buildATCTower, buildHangar, buildFuelFarm, buildWindsock, buildRunwayStrip,
     } = ctx;
 
-    // 1. Massive Deccan Plateau Base Terrain (Inland Telangana green & terracotta landscape)
-    const deccanMat = new THREE.MeshStandardMaterial({ map: createDeccanGroundTexture(), roughness: 0.94 });
+    // 1. Massive Deccan Plateau Base Underlay (spans whole 26.5km x 30km 1:1 Hyderabad basin beneath Satellite map)
+    const deccanMat = new THREE.MeshStandardMaterial({ color: 0x6e7152, roughness: 0.96 });
     scene.add(makeLandPolygon([
-      [HX - 4950, HZ - 4250],
-      [HX + 3950, HZ - 4250],
-      [HX + 3950, HZ + 2450],
-      [HX - 4950, HZ + 2450],
-    ], deccanMat, 0.0));
+      [HX - 14800, HZ - 19200],
+      [HX + 12400, HZ - 19200],
+      [HX + 12400, HZ + 11200],
+      [HX - 14800, HZ + 11200],
+    ], deccanMat, -0.18));
 
-    // 2. Iconic Deccan Granite Hills & Rocky Tors (Golconda Fort Hill, Khajaguda Boulders, Maula Ali)
+    // 2. Iconic Deccan Granite Hills & Rocky Tors (Golconda Fort Hill, Khajaguda Boulders, Bongloor Hills)
     const deccanHills = [
-      { x: HX - 2250, z: HZ - 1620, h: 68, rt: 78, rb: 195, c: 0x5c7244, boulders: 14 }, // Golconda Hill
-      { x: HX - 2620, z: HZ - 2350, h: 52, rt: 62, rb: 165, c: 0x627848, boulders: 12 }, // Jubilee / Khajaguda Rocks
-      { x: HX + 2450, z: HZ - 1450, h: 86, rt: 64, rb: 210, c: 0x4f6d3d, boulders: 10 }, // Nadergul-Bongloor Hills
-      { x: HX - 950, z: HZ + 110, h: 42, rt: 55, rb: 145, c: 0x567144, boulders: 8 },   // Pahadi Shareef Ridge
+      { x: HX - 8917, z: HZ - 9805, h: 68, rt: 92, rb: 225, c: 0x5c7244, boulders: 14 },  // Golconda Fort Hill (17.3833, 78.4011)
+      { x: HX - 11400, z: HZ - 14200, h: 54, rt: 70, rb: 185, c: 0x627848, boulders: 12 }, // Khajaguda Rocks
+      { x: HX + 7950, z: HZ - 2600, h: 82, rt: 74, rb: 220, c: 0x4f6d3d, boulders: 10 },  // Nadergul-Bongloor Ridge
+      { x: HX - 2200, z: HZ + 3100, h: 46, rt: 60, rb: 165, c: 0x567144, boulders: 8 },   // Pahadi Shareef Ridge
     ];
     for (let i = 0; i < deccanHills.length; i++) {
       const h = deccanHills[i];
@@ -641,11 +641,11 @@ window.PTFSIndiaScenery = (() => {
       addFlora.addCluster('boulder', h.x, h.h * 0.85, h.z, h.rt * 1.15, h.rt * 1.15, h.boulders, 0.8, 1.7, 90 + i);
     }
 
-    // Golconda Fort Bastions atop Golconda Hill
+    // Golconda Fort Bastions atop exact Golconda Hill @(HX - 8917, HZ - 9805)
     {
-      const gx = HX - 2250, gz = HZ - 1620, gy = 68;
+      const gx = HX - 8917, gz = HZ - 9805, gy = 68;
       const fortMat = new THREE.MeshStandardMaterial({ color: 0x8b7e70, roughness: 0.92 });
-      const keep = new THREE.Mesh(new THREE.BoxGeometry(58, 16, 46), fortMat);
+      const keep = new THREE.Mesh(new THREE.BoxGeometry(62, 16, 48), fortMat);
       keep.position.set(gx, gy + 8, gz);
       const upperCitadel = new THREE.Mesh(new THREE.CylinderGeometry(16, 20, 14, 8), fortMat);
       upperCitadel.position.set(gx, gy + 21, gz);
@@ -658,58 +658,14 @@ window.PTFSIndiaScenery = (() => {
       worldLandmarks.push({ name: 'Golconda Fort Citadel', cx: gx, cz: gz, h: 92, region: 'Hyderabad, India' });
     }
 
-    // 3. Sweeping Nehru Outer Ring Road (ORR) + Airport Express + RCI/Nadergul Link Roads
-    const orrLoop = [
-      [HX - 3400, HZ + 420],
-      [HX - 2350, HZ + 520],
-      [HX - 1150, HZ + 620],
-      [HX + 150, HZ + 740],
-      [HX + 1480, HZ + 620],
-      [HX + 2650, HZ - 180],
-      [HX + 2980, HZ - 1450],
-    ];
-    scene.add(buildRoadRibbon(orrLoop, 26, 0.25, 0x262d38, true));
-    addFlora.addAvenue('banyan', HX - 1150, HZ + 620, HX + 1480, HZ + 620, 0.2, 24, 24, 1.0);
-    addFlora.addAvenue('gulmohar', HX - 1150, HZ + 620, HX + 1480, HZ + 620, 0.2, 16, -24, 1.0);
-
-    // RCI - DRDL Kanchanbagh - Charminar - DPS Nadergul Arterial Road Web
-    scene.add(buildRoadRibbon([
-      [HX - 1850, HZ + 680],
-      [HX - 980, HZ + 460],
-      [HX - 120, HZ + 380],
-      [HX + 120, HZ - 520],
-      [HX + 120, HZ - 1250],
-      [HX - 420, HZ - 1650],
-      [HX - 885, HZ - 1851],
-    ], 16, 0.22, 0x333c4a, true));
-    scene.add(buildRoadRibbon([
-      [HX - 120, HZ + 380],
-      [HX + 680, HZ + 280],
-      [HX + 1290, HZ + 142],
-      [HX + 2150, HZ - 980],
-      [HX + 2498, HZ - 2858],
-    ], 14, 0.22, 0x333c4a, true));
-
-    // 4. Sculpted Hussain Sagar Lake & Monolithic White Granite Buddha Statue
+    // 4. Hussain Sagar Waterfront & Monolithic White Granite Buddha Statue @(HX - 1240, HZ - 14320)
+    //    (Real lake geometry renders straight from 1:1 OSM data — hero sits cleanly on Gibraltar Rock island)
     {
-      const hx = HX - 900, hz = HZ - 2750;
-      const lakeMat = new THREE.MeshStandardMaterial({ color: 0x1d6896, roughness: 0.16, metalness: 0.28 });
-      const hsPoly = makeLandPolygon([
-        [hx - 540, hz - 320], [hx - 120, hz - 480], [hx + 340, hz - 380], [hx + 520, hz - 120],
-        [hx + 440, hz + 260], [hx + 120, hz + 390], [hx - 320, hz + 340], [hx - 580, hz + 60],
-      ], lakeMat, 0.35);
-      scene.add(hsPoly);
+      const hx = HX - 1240, hz = HZ - 14320;
+      addFlora.addAvenue('palm', HX - 550, HZ - 14900, HX - 550, HZ - 13700, 0.28, 24, 0, 1.15);
 
-      // Tank Bund / Necklace Road Green Boulevard + Palms around Hussain Sagar
-      const tankPark = makeLandPolygon([
-        [hx + 430, hz - 240], [hx + 620, hz - 240], [hx + 620, hz + 340], [hx + 430, hz + 340],
-      ], 0x3d7c3f, 0.26);
-      scene.add(tankPark);
-      addFlora.addAvenue('palm', hx + 465, hz - 210, hx + 465, hz + 300, 0.28, 18, 0, 1.15);
-
-      // Iconic Buddha Statue on Rock of Gibraltar Lotus Plinth
       const whiteGranite = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.42 });
-      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(28, 36, 12, 12), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 }));
+      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(30, 38, 12, 12), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 }));
       plinth.position.set(hx, 6, hz);
       const lotus = new THREE.Mesh(new THREE.CylinderGeometry(16, 11, 5, 16), whiteGranite);
       lotus.position.set(hx, 14, hz);
@@ -723,19 +679,19 @@ window.PTFSIndiaScenery = (() => {
       worldLandmarks.push({ name: 'Hussain Sagar & Buddha Statue', cx: hx, cz: hz, h: 46, region: 'Hyderabad, India' });
     }
 
-    // 5. Durgam Cheruvu Cable-Stayed Bridge (HITEC City)
+    // 5. Durgam Cheruvu Cable-Stayed Bridge (HITEC City @ exact lake crossing)
     {
-      const cx = HX - 1720, cz = HZ - 2100;
+      const cx = HX - 9580, cz = HZ - 15050;
       const pylonMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.15 });
       const deckMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.78 });
       const cableMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
       const bridge = new THREE.Group();
       bridge.position.set(cx, 0, cz);
-      bridge.rotation.y = 0.62;
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(26, 3.2, 420), deckMat);
+      bridge.rotation.y = 0.72;
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(26, 3.2, 460), deckMat);
       deck.position.y = 26;
       bridge.add(deck);
-      for (const pz of [-95, 95]) {
+      for (const pz of [-105, 105]) {
         const legL = new THREE.Mesh(new THREE.BoxGeometry(3.5, 68, 5), pylonMat);
         legL.position.set(-7, 36, pz);
         legL.rotation.z = -0.14;
@@ -745,7 +701,7 @@ window.PTFSIndiaScenery = (() => {
         const cap = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 6), pylonMat);
         cap.position.set(0, 69, pz);
         bridge.add(legL, legR, cap);
-        for (const offset of [-65, -38, 38, 65]) {
+        for (const offset of [-68, -40, 40, 68]) {
           for (const sx of [-10, 10]) {
             const pts = [new THREE.Vector3(sx * 0.45, 66, pz), new THREE.Vector3(sx, 27.5, pz + offset)];
             bridge.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), cableMat));
@@ -756,9 +712,9 @@ window.PTFSIndiaScenery = (() => {
       worldLandmarks.push({ name: 'Durgam Cheruvu Cable Bridge', cx, cz, h: 72, region: 'Hyderabad, India' });
     }
 
-    // 6. Sculpted Charminar Monument (Old City Hyderabad @ (-884.9, -1851))
+    // 6. Sculpted Charminar Monument (Old City exact OSM footprint @(HX - 1100.2, HZ - 7395.7))
     {
-      const chX = HX - 884.9, chZ = HZ - 1851.0;
+      const chX = HX - 1100.2, chZ = HZ - 7395.7;
       const ch = new THREE.Group();
       ch.position.set(chX, 0, chZ);
       const stucco = new THREE.MeshStandardMaterial({ color: 0xf4ece0, roughness: 0.72 });
@@ -808,9 +764,9 @@ window.PTFSIndiaScenery = (() => {
       worldLandmarks.push({ name: 'Charminar Monument', cx: chX, cz: chZ, h: 56, region: 'Hyderabad, India' });
     }
 
-    // 7. DRDO Township (Kanchanbagh — Quarters, Apollo DRDO, Security Gate, Trees)
+    // 7. DRDO Township (Kanchanbagh exact 1:1 @(HX + 2651, HZ - 5019))
     {
-      const dx = HX + 120, dz = HZ - 1250;
+      const dx = HX + 2651, dz = HZ - 5019;
       const drdoLawn = makeLandPolygon([
         [dx - 460, dz - 440], [dx + 460, dz - 440], [dx + 460, dz + 420], [dx - 460, dz + 420],
       ], 0x457d43, 0.14);
@@ -858,9 +814,9 @@ window.PTFSIndiaScenery = (() => {
       worldLandmarks.push({ name: 'DRDO Township Kanchanbagh', cx: dx, cz: dz, h: 24, region: 'Hyderabad, India' });
     }
 
-    // 8. RCI Township & Dr. APJ Abdul Kalam Vignyanakancha Campus
+    // 8. RCI Township & Dr. APJ Abdul Kalam Vignyanakancha Campus @(HX + 920, HZ + 3513)
     {
-      const rx = HX - 120, rz = HZ + 380;
+      const rx = HX + 920, rz = HZ + 3513;
       const rciForest = makeLandPolygon([
         [rx - 520, rz - 460], [rx + 520, rz - 460], [rx + 520, rz + 460], [rx - 520, rz + 460],
       ], 0x3b6e3c, 0.14);
@@ -903,9 +859,9 @@ window.PTFSIndiaScenery = (() => {
       worldLandmarks.push({ name: 'RCI Township Vignyanakancha', cx: rx, cz: rz, h: 30, region: 'Hyderabad, India' });
     }
 
-    // 9. Delhi Public School (DPS Nadergul) — Exact OSM Campus @(HX + 1289.5, HZ + 141.6)
+    // 9. Delhi Public School (DPS Nadergul) — Exact 1:1 OSM Campus @(HX + 6356.8, HZ + 2967.1)
     {
-      const sx = HX + 1289.5, sz = HZ + 141.6;
+      const sx = HX + 6356.8, sz = HZ + 2967.1;
       const dpsGroup = new THREE.Group();
       dpsGroup.position.set(sx, 0, sz);
 
@@ -971,16 +927,17 @@ window.PTFSIndiaScenery = (() => {
       worldLandmarks.push({ name: 'DPS Nadergul Campus', cx: sx, cz: sz, h: 20, region: 'Hyderabad, India' });
     }
 
-    // 10. RGIA — Rajiv Gandhi International Airport (VOHS, Shamshabad) Dual Parallel Runways + Wave Terminal
+    // 10. RGIA — Rajiv Gandhi International Airport (VOHS, Shamshabad) 1:1 Parallel Runways & Wave Terminal
+    //     09R/27L = 4261m @(HX - 5546, HZ + 7346), 09L/27R = 3703m @(HX - 5565, HZ + 7120), Terminal @(HX - 6124, HZ + 6547)
     {
-      const ax = HX - 1900, az = HZ + 890;
+      const ax = HX - 6124, az = HZ + 6547;
       scene.add(makeLandPolygon([
-        [ax - 1250, az - 180], [ax + 1250, az - 180], [ax + 1250, az + 820], [ax - 1250, az + 820],
-      ], 0x456945, 2.0));
+        [HX - 7850, HZ + 6420], [HX - 3320, HZ + 6420], [HX - 3320, HZ + 7520], [HX - 7850, HZ + 7520],
+      ], 0x456945, 1.9));
 
       const rwy09L = buildRunwayStrip({
         id: 'VOHS-09L', airportCode: 'VOHS', label: 'Hyderabad RGIA (VOHS) · RWY 09L/27R',
-        cx: ax, cz: az + 340, yElev: 2.5, length: 2050, width: 52, headingDeg: 90, numA: '09L', numB: '27R',
+        cx: HX - 5565, cz: HZ + 7120, yElev: 2.5, length: 3703, width: 48, headingDeg: 89.2, numA: '09L', numB: '27R',
       });
       scene.add(rwy09L.group);
       runways.push(rwy09L.runwayData);
@@ -988,126 +945,125 @@ window.PTFSIndiaScenery = (() => {
 
       const rwy09R = buildRunwayStrip({
         id: 'VOHS-09R', airportCode: 'VOHS', label: 'Hyderabad RGIA (VOHS) · RWY 09R/27L',
-        cx: ax, cz: az + 600, yElev: 2.5, length: 2200, width: 58, headingDeg: 90, numA: '09R', numB: '27L',
+        cx: HX - 5546, cz: HZ + 7346, yElev: 2.5, length: 4261, width: 60, headingDeg: 89.2, numA: '09R', numB: '27L',
       });
       scene.add(rwy09R.group);
       runways.push(rwy09R.runwayData);
       animatedStrobes.push(...rwy09R.approachStrobes);
 
-      addTaxiway({ cx: ax, cz: az + 225, yElev: 2.38, length: 1980, width: 26, headingDeg: 90, signText: 'A' });
-      addTaxiway({ cx: ax, cz: az + 470, yElev: 2.38, length: 2040, width: 24, headingDeg: 90, signText: 'B' });
-      for (const tx of [ax - 920, ax, ax + 920]) {
-        addTaxiway({ cx: tx, cz: az + 282, yElev: 2.38, length: 112, width: 24, headingDeg: 0, withHoldShort: true, signText: '09L' });
-        addTaxiway({ cx: tx, cz: az + 535, yElev: 2.38, length: 120, width: 24, headingDeg: 0, withHoldShort: true, signText: '09R' });
+      addTaxiway({ cx: HX - 5565, cz: HZ + 6945, yElev: 2.38, length: 3550, width: 26, headingDeg: 89.2, signText: 'A' });
+      addTaxiway({ cx: HX - 5555, cz: HZ + 7235, yElev: 2.38, length: 3500, width: 24, headingDeg: 89.2, signText: 'B' });
+      for (const tx of [HX - 7150, HX - 5565, HX - 3980]) {
+        addTaxiway({ cx: tx, cz: HZ + 7030, yElev: 2.38, length: 160, width: 24, headingDeg: 0, withHoldShort: true, signText: '09L' });
+        addTaxiway({ cx: tx, cz: HZ + 7290, yElev: 2.38, length: 120, width: 24, headingDeg: 0, withHoldShort: true, signText: '09R' });
       }
-      addApronPad(ax, 2.18, az + 95, 1100, 220);
+      addApronPad(ax + 120, 2.18, az + 240, 1450, 320);
 
-      // Sculpted RGIA White Wave Tensile Canopy & Concourse
-      scene.add(buildAirportTerminal(ax, az, 2.5, 0, 540, 6, 0x0ea5e9, true, 1));
+      // Sculpted RGIA White Wave Tensile Canopy & Walkable Departure Concourse Hall
+      scene.add(buildAirportTerminal(ax, az, 2.5, 0, 620, 6, 0x0ea5e9, true, 1));
       const waveCanopy = new THREE.Mesh(
         new THREE.CylinderGeometry(72, 85, 8, 16, 1, false, 0, Math.PI),
         new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.24, metalness: 0.25 })
       );
-      waveCanopy.position.set(ax, 24, az + 8);
-      waveCanopy.scale.set(3.8, 0.65, 0.52);
-      scene.add(waveCanopy, buildTricolorFlag(ax + 160, 2.5, az - 110, 1.25));
+      waveCanopy.position.set(ax, 24, az + 12);
+      waveCanopy.scale.set(4.2, 0.65, 0.56);
+      scene.add(waveCanopy, buildTricolorFlag(ax + 220, 2.5, az - 95, 1.25));
 
-      airportDecks.push({ code: 'VOHS', label: 'Hyderabad RGIA Airport', minX: ax - 1250, maxX: ax + 1250, minZ: az - 180, maxZ: az + 820, yElev: 2.5 });
+      airportDecks.push({ code: 'VOHS', label: 'Hyderabad RGIA Airport', minX: HX - 7850, maxX: HX - 3320, minZ: HZ + 6420, maxZ: HZ + 7520, yElev: 2.5 });
       gates.push({
         id: 'VOHS-D1', airportCode: 'VOHS', name: 'Hyderabad RGIA (VOHS) · Gate D1',
         desc: 'Parked at RGIA International Departure Gate beside IndiGo & Air India',
-        x: ax - 90, yElev: 2.5, z: az + 86, hdgDeg: 180,
+        x: ax - 90, yElev: 2.5, z: az + 140, hdgDeg: 180,
       });
 
-      scene.add(buildHangar(ax - 620, az + 75, 2.5, 0, 0x0f172a, 0x38bdf8));
-      scene.add(buildHangar(ax + 620, az + 75, 2.5, 0, 0x7f1d1d, 0xfacc15));
-      scene.add(buildFuelFarm(ax + 740, az + 120, 2.5));
-      const atcRg = buildATCTower(ax + 380, az + 185, 2.5, 0x0ea5e9);
+      scene.add(buildHangar(ax - 560, az + 180, 2.5, 0, 0x0f172a, 0x38bdf8));
+      scene.add(buildHangar(ax + 580, az + 180, 2.5, 0, 0x7f1d1d, 0xfacc15));
+      scene.add(buildFuelFarm(ax + 780, az + 220, 2.5));
+      const atcRg = buildATCTower(ax + 390, az + 320, 2.5, 0x0ea5e9);
       scene.add(atcRg.group);
       animatedRadars.push(atcRg.radarGroup);
-      const wsRg = buildWindsock(ax - 950, az + 420, 2.5);
+      const wsRg = buildWindsock(HX - 7250, HZ + 7220, 2.5);
       scene.add(wsRg.group);
       animatedWindsocks.push(wsRg.sockGroup);
 
       addFlora.addAvenue('palm', ax - 420, az - 85, ax + 420, az - 85, 2.5, 20, 0, 1.2);
       addFlora.addCluster('banyan', ax - 850, 2.5, az - 85, 180, 65, 20, 0.9, 1.3, 260);
-      worldLandmarks.push({ name: 'RGIA Hyderabad Airport (VOHS)', cx: ax, cz: az, h: 80, region: 'Hyderabad, India' });
+      worldLandmarks.push({ name: 'RGIA Hyderabad Airport (VOHS)', cx: HX - 5550, cz: HZ + 7120, h: 80, region: 'Hyderabad, India' });
     }
 
-    // 11. Nadergul Airfield (Telangana Aviation Academy, VNDG) @ (HX + 2498, HZ - 2858)
+    // 11. Nadergul Airfield (Telangana Aviation Academy, VNDG RWY 10/28) @(HX + 8086, HZ - 1202)
     {
-      const nx = HX + 2498, nz = HZ - 2858;
+      const nx = HX + 8086, nz = HZ - 1202;
       scene.add(makeLandPolygon([
-        [nx - 320, nz - 600], [nx + 320, nz - 600], [nx + 320, nz + 600], [nx - 320, nz + 600],
-      ], 0x457342, 2.0));
+        [nx - 520, nz - 220], [nx + 520, nz - 220], [nx + 520, nz + 260], [nx - 520, nz + 260],
+      ], 0x457342, 1.9));
 
       const rwyNd = buildRunwayStrip({
-        id: 'VNDG-14', airportCode: 'VNDG', label: 'Nadergul Airfield · RWY 14/32',
-        cx: nx, cz: nz, yElev: 2.5, length: 980, width: 38, headingDeg: 140, numA: '14', numB: '32', hasApproach: false,
+        id: 'VNDG-10', airportCode: 'VNDG', label: 'Nadergul Airfield · RWY 10/28',
+        cx: nx, cz: nz, yElev: 2.5, length: 918, width: 38, headingDeg: 94.7, numA: '10', numB: '28', hasApproach: false,
       });
       scene.add(rwyNd.group);
       runways.push(rwyNd.runwayData);
 
-      addApronPad(nx + 150, 2.18, nz + 60, 140, 240);
-      scene.add(buildAirportTerminal(nx + 215, nz + 60, 2.5, -Math.PI / 2, 130, 2, 0x16a34a, false, 0));
-      scene.add(buildHangar(nx + 190, nz - 110, 2.5, -Math.PI / 2, 0x1e3a8a, 0x22c55e));
-      const wsNd = buildWindsock(nx + 95, nz - 260, 2.5);
+      addApronPad(nx - 40, 2.18, nz + 120, 220, 120);
+      scene.add(buildAirportTerminal(nx - 40, nz + 175, 2.5, Math.PI, 130, 2, 0x16a34a, false, 0));
+      scene.add(buildHangar(nx + 135, nz + 150, 2.5, Math.PI, 0x1e3a8a, 0x22c55e));
+      const wsNd = buildWindsock(nx - 340, nz + 95, 2.5);
       scene.add(wsNd.group);
       animatedWindsocks.push(wsNd.sockGroup);
 
-      airportDecks.push({ code: 'VNDG', label: 'Nadergul Aviation Academy', minX: nx - 320, maxX: nx + 320, minZ: nz - 600, maxZ: nz + 600, yElev: 2.5 });
+      airportDecks.push({ code: 'VNDG', label: 'Nadergul Aviation Academy', minX: nx - 520, maxX: nx + 520, minZ: nz - 220, maxZ: nz + 260, yElev: 2.5 });
       gates.push({
         id: 'VNDG-A1', airportCode: 'VNDG', name: 'Nadergul Flight School · Apron A1',
-        desc: 'Parked at Nadergul Aviation Academy just north of DPS Nadergul',
-        x: nx + 140, yElev: 2.5, z: nz + 60, hdgDeg: 270,
+        desc: 'Parked at Nadergul Aviation Academy north of Libra Avenue & DPS Nadergul',
+        x: nx - 40, yElev: 2.5, z: nz + 110, hdgDeg: 0,
       });
-      addFlora.addCluster('banyan', nx - 210, 2.5, nz - 120, 65, 220, 18, 0.9, 1.3, 275);
+      addFlora.addCluster('banyan', nx - 280, 2.5, nz - 140, 160, 45, 18, 0.9, 1.3, 275);
       worldLandmarks.push({ name: 'Nadergul Airfield (VNDG)', cx: nx, cz: nz, h: 24, region: 'Hyderabad, India' });
     }
 
-    // 12. Hyderabad Planned Residential Colonies (Surya Township, Libra Avenue,
-    //     Nakshatra Colony, Badangpet, Balapur, Gurramguda, Jubilee Hills)
+    // 12. Hyderabad Planned Residential Colonies (EXACT 1:1 GPS locations across Hyderabad!)
     const COLONIES = [
       {
         id: 'SURYA', name: 'Surya Township Colony',
         desc: 'Balapur-Badangpet residential grid with villas, park & entrance arch',
-        cx: HX + 480, cz: HZ - 480, w: 360, d: 310,
+        cx: HX + 2850, cz: HZ - 1350, w: 360, d: 310,
         palette: [0xfef3c7, 0xf8fafc, 0xfed7aa, 0xfde68a], roofHex: 0xc2410c, gateHex: 0xf97316, pitchedVillas: true, density: 4, seed: 301,
       },
       {
         id: 'LIBRA', name: 'Libra Avenue Villa Community',
-        desc: 'Nadergul gated villa township beside MVSR & DPS Nadergul Road',
-        cx: HX + 980, cz: HZ - 520, w: 340, d: 290,
+        desc: 'Nadergul gated villa township @(17.280,78.546) beside MVSR & DPS Rd',
+        cx: HX + 6531.5, cz: HZ + 1620.1, w: 340, d: 290,
         palette: [0xf1f5f9, 0xfecdd3, 0xfde68a, 0xd1fae5], roofHex: 0xb91c1c, gateHex: 0x0284c7, pitchedVillas: true, density: 4, seed: 302,
       },
       {
         id: 'NAKSHATRA', name: 'Nakshatra Colony & Villas',
-        desc: 'Nadergul-Badangpet sunlit residential avenue with park & palm boulevard',
-        cx: HX + 1560, cz: HZ - 420, w: 350, d: 300,
+        desc: 'Balapur-Nakshatra sunlit residential avenue with park & palm boulevard',
+        cx: HX + 1224.3, cz: HZ - 1890.6, w: 350, d: 300,
         palette: [0xe0f2fe, 0xf8fafc, 0xfef08a, 0xdcfce7], roofHex: 0x15803d, gateHex: 0x7c3aed, pitchedVillas: true, density: 4, seed: 303,
       },
       {
         id: 'BADANGPET', name: 'Badangpet Main Colony',
         desc: 'Bustling residential township & shops connecting Kanchanbagh & Nadergul',
-        cx: HX + 620, cz: HZ - 920, w: 320, d: 280,
+        cx: HX + 4192.5, cz: HZ - 674.9, w: 320, d: 280,
         palette: [0xf3e8ff, 0xfef3c7, 0xf8fafc, 0xfecaca], roofHex: 0x0369a1, gateHex: 0x0ea5e9, pitchedVillas: false, density: 4, seed: 304,
       },
       {
         id: 'BALAPUR', name: 'Balapur & Royal Colony',
         desc: 'Green residential enclave bordering RCI Vignyanakancha & Balapur Lake',
-        cx: HX - 260, cz: HZ - 340, w: 330, d: 280,
+        cx: HX + 1588.2, cz: HZ - 1621.9, w: 330, d: 280,
         palette: [0xf8fafc, 0xfde68a, 0xe2e8f0, 0xdcfce7], roofHex: 0xb45309, gateHex: 0x16a34a, pitchedVillas: true, density: 4, seed: 305,
       },
       {
-        id: 'GURRAMGUDA', name: 'Gurramguda / Sri Sri Enclave',
-        desc: 'Eastern Nadergul residential neighborhood & college quarters',
-        cx: HX + 1620, cz: HZ - 960, w: 330, d: 280,
+        id: 'GURRAMGUDA', name: 'Libra Enclave & Nadergul Plots',
+        desc: 'Nadergul eastern residential avenue & MVSR college quarters',
+        cx: HX + 5255.5, cz: HZ + 259.8, w: 330, d: 280,
         palette: [0xfef9c3, 0xf1f5f9, 0xffe4e6, 0xe0f2fe], roofHex: 0xd97706, gateHex: 0xea580c, pitchedVillas: false, density: 4, seed: 306,
       },
       {
         id: 'JUBILEE', name: 'Jubilee & Banjara Hills Enclave',
         desc: 'Hilltop luxury residences nestled among Deccan granite boulders & trees',
-        cx: HX - 2220, cz: HZ - 2350, w: 360, d: 300,
+        cx: HX - 5600, cz: HZ - 13400, w: 360, d: 300,
         palette: [0xf8fafc, 0xfef3c7, 0xe0f2fe, 0xf1f5f9], roofHex: 0x334155, gateHex: 0x1e293b, pitchedVillas: true, density: 4, seed: 307,
       },
     ];
@@ -1120,27 +1076,18 @@ window.PTFSIndiaScenery = (() => {
           tag: 'HYD COLONY',
           name: `Drive · ${col.name}`,
           desc: col.desc,
-          x: col.cx, yElev: 0.3, z: col.cz + col.d * 0.42, hdgDeg: 180,
+          x: col.cx, yElev: 0.3, z: col.cz + col.d * 0.44, hdgDeg: 180,
         });
       }
     }
 
-    // Arterial connecting road between Surya Township, Libra Avenue, Nakshatra & DPS Nadergul
-    scene.add(buildRoadRibbon([
-      [HX - 260, HZ - 340],
-      [HX + 480, HZ - 480],
-      [HX + 980, HZ - 520],
-      [HX + 1560, HZ - 420],
-      [HX + 1289.5, HZ + 141.6],
-    ], 13, 0.24, 0x333c4a, true));
-
     if (carSpawns) {
       carSpawns.push(
-        { tag: 'DRDO / RCI', name: 'Drive · DRDO Township Kanchanbagh', desc: 'Explore DRDO quarters, Apollo DRDO Hospital & green lanes by car', x: HX + 120, yElev: 0.3, z: HZ - 1250 + 365, hdgDeg: 0 },
-        { tag: 'DRDO / RCI', name: 'Drive · RCI Township Vignyanakancha', desc: 'Drive through lush neem woods & RCI Main Gate boulevard', x: HX - 120, yElev: 0.3, z: HZ + 380 + 250, hdgDeg: 0 },
-        { tag: 'SCHOOL', name: 'Drive · DPS Nadergul Campus', desc: 'Drive past yellow school buses, football oval & green campus', x: HX + 1289.5, yElev: 0.3, z: HZ + 141.6 + 98, hdgDeg: 90 },
-        { tag: 'AIRPORT', name: 'Drive · Hyderabad RGIA Departure Ramp', desc: 'Drive along RGIA Terminal wave canopy & runway apron', x: HX - 1900, yElev: 2.5, z: HZ + 890 + 110, hdgDeg: 90 },
-        { tag: 'HERITAGE', name: 'Drive · Charminar & Old City Plaza', desc: 'Cruise up to Charminar & Mecca Masjid in downtown Hyderabad', x: HX - 885, yElev: 0.3, z: HZ - 1851 + 75, hdgDeg: 0 }
+        { tag: 'DRDO / RCI', name: 'Drive · DRDO Township Kanchanbagh', desc: 'Explore DRDO quarters, Apollo DRDO Hospital & green lanes by car', x: HX + 2651, yElev: 0.3, z: HZ - 5019 + 365, hdgDeg: 0 },
+        { tag: 'DRDO / RCI', name: 'Drive · RCI Township Vignyanakancha', desc: 'Drive through lush neem woods & RCI Main Gate boulevard', x: HX + 920, yElev: 0.3, z: HZ + 3513 + 250, hdgDeg: 0 },
+        { tag: 'SCHOOL', name: 'Drive · DPS Nadergul Campus', desc: 'Drive past yellow school buses, football oval & green campus', x: HX + 6356.8, yElev: 0.3, z: HZ + 2967.1 + 98, hdgDeg: 90 },
+        { tag: 'AIRPORT', name: 'Drive · Hyderabad RGIA Departure Ramp', desc: 'Drive along RGIA Terminal wave canopy & runway apron', x: HX - 6124, yElev: 2.5, z: HZ + 6547 + 125, hdgDeg: 90 },
+        { tag: 'HERITAGE', name: 'Drive · Charminar & Old City Plaza', desc: 'Cruise up to Charminar & Mecca Masjid in downtown Hyderabad', x: HX - 1100.2, yElev: 0.3, z: HZ - 7395.7 + 75, hdgDeg: 0 }
       );
     }
   }

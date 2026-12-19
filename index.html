@@ -61,15 +61,23 @@
     <span class="coin-pill" id="hud-coins" title="Earned Pilot Coins">🪙 120</span>
     <button class="top-btn gold" id="btn-missions">Missions [J]</button>
     <button class="top-btn accent" id="btn-spawn">Hangar &amp; Map [M]</button>
+    <button class="top-btn" id="btn-foot-mode" title="Step Out on Foot / Enter Vehicle [F]">Walk / Vehicle [F]</button>
+    <button class="top-btn" id="btn-inventory" title="Open Bag, Gear &amp; Gender Avatar [Tab]">Bag &amp; Avatar</button>
     <button class="top-btn" id="btn-car-mode" title="Spawn or Respawn Detailed Driveable Car [K]">Drive Car [K]</button>
     <button class="top-btn" id="btn-connect">Connect / LAN</button>
     <button class="top-btn" id="btn-sound">Sound: ON [N]</button>
-    <button class="top-btn" id="btn-fullscreen">Fullscreen [F]</button>
+    <button class="top-btn" id="btn-fullscreen">Fullscreen</button>
   </div>
 
-  <!-- Alerts & Toasts -->
+  <!-- Alerts, GTA Interaction Prompts & Foot Stamina -->
   <div class="alert-pill" id="hud-alert" hidden>PULL UP — LOW ALTITUDE</div>
   <div class="toast-pill" id="hud-toast" hidden>READY AT GATE</div>
+  <button class="gta-prompt-btn" id="gta-prompt" hidden>Press [F] — Enter Vehicle</button>
+  <div class="gta-foot-bar" id="gta-foot-bar" hidden>
+    <span class="foot-tag" id="gta-foot-label">CAPT. ARYAN · ON FOOT</span>
+    <div class="stamina-track"><div class="stamina-fill" id="gta-stamina-fill"></div></div>
+    <span class="foot-hint">[WASD] Walk · [Shift] Run · [Space] Jump · [F] Vehicle · [Tab] Bag</span>
+  </div>
 
   <!-- Bottom Left Compact PTFS Flight Instrument Dock -->
   <section class="flight-kit" id="flight-kit">
@@ -307,15 +315,191 @@
     </div>
   </div>
 
+  <!-- First-Launch Gender & GTA Avatar Creator Modal -->
+  <div class="modal-backdrop" id="avatar-modal" hidden>
+    <div class="modal-card gta-card">
+      <div class="modal-header">
+        <div>
+          <span class="vice-badge">VI · HYDERABAD OPEN WORLD LOGIN</span>
+          <h2>Choose Your Pilot &amp; Street Avatar</h2>
+          <p>Select Male or Female GTA 6 character, outfit &amp; callsign — walk streets, check in at airports, drive &amp; fly!</p>
+        </div>
+        <button class="modal-close" id="btn-close-avatar" aria-label="Close">✕</button>
+      </div>
+      <div class="gender-grid">
+        <button class="gender-card vice-male active" data-gender="male" id="pick-male">
+          <div class="gta6-portrait-wrap">
+            <svg class="gta6-svg" viewBox="0 0 180 155" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="v6m-bg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f97316"/>
+                  <stop offset="50%" stop-color="#ec4899"/>
+                  <stop offset="100%" stop-color="#312e81"/>
+                </linearGradient>
+                <linearGradient id="v6m-skin" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f3c59b"/>
+                  <stop offset="100%" stop-color="#d49365"/>
+                </linearGradient>
+              </defs>
+              <rect width="180" height="155" rx="12" fill="url(#v6m-bg)"/>
+              <circle cx="132" cy="48" r="32" fill="#fde047" opacity="0.72"/>
+              <path d="M18 155 Q24 95 4 72 L16 68 Q32 88 28 155 Z" fill="#0f172a" opacity="0.32"/>
+              <path d="M150 155 Q148 92 172 64 L160 60 Q140 86 142 155 Z" fill="#0f172a" opacity="0.34"/>
+              <path d="M32 155 L46 112 Q90 98 134 112 L148 155 Z" fill="#1e293b"/>
+              <path d="M52 110 L76 155 L104 155 L128 110 Q90 102 52 110 Z" fill="#f8fafc"/>
+              <path d="M40 155 L58 106 L74 128 L66 155 Z" fill="#b91c1c"/>
+              <path d="M140 155 L122 106 L106 128 L114 155 Z" fill="#b91c1c"/>
+              <rect x="77" y="90" width="26" height="24" rx="8" fill="#c98556"/>
+              <path d="M77 104 Q90 113 103 104" stroke="#facc15" stroke-width="2.5" fill="none"/>
+              <ellipse cx="90" cy="66" rx="25" ry="30" fill="url(#v6m-skin)"/>
+              <path d="M64 60 Q64 31 90 30 Q116 31 116 60 Q110 43 90 43 Q70 43 64 60 Z" fill="#181210"/>
+              <path d="M67 80 Q90 98 113 80 Q112 91 90 94 Q68 91 67 80 Z" fill="#291d17" opacity="0.45"/>
+              <path d="M70 57 Q80 54 88 57 M92 57 Q100 54 110 57" stroke="#1e1510" stroke-width="2.6" fill="none"/>
+              <rect x="70" y="59" width="17" height="10" rx="3" fill="#020617" stroke="#facc15" stroke-width="1.6"/>
+              <rect x="93" y="59" width="17" height="10" rx="3" fill="#020617" stroke="#facc15" stroke-width="1.6"/>
+              <line x1="87" y1="62" x2="93" y2="62" stroke="#facc15" stroke-width="1.8"/>
+              <path d="M84 82 Q90 86 96 82" stroke="#7c3e26" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <span class="vice-tag">JASON EDITION · MALE</span>
+          </div>
+          <div class="g-title">Male · Capt. Aryan</div>
+          <div class="g-sub">Vice Sunset bomber jacket, aviator shades &amp; crisp street build</div>
+        </button>
+
+        <button class="gender-card vice-female" data-gender="female" id="pick-female">
+          <div class="gta6-portrait-wrap">
+            <svg class="gta6-svg" viewBox="0 0 180 155" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="v6f-bg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#06b6d4"/>
+                  <stop offset="48%" stop-color="#a855f7"/>
+                  <stop offset="100%" stop-color="#ec4899"/>
+                </linearGradient>
+                <linearGradient id="v6f-skin" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f6ccb0"/>
+                  <stop offset="100%" stop-color="#d8976e"/>
+                </linearGradient>
+              </defs>
+              <rect width="180" height="155" rx="12" fill="url(#v6f-bg)"/>
+              <circle cx="48" cy="48" r="30" fill="#fef08a" opacity="0.65"/>
+              <path d="M162 155 Q150 96 174 68 L162 64 Q142 88 148 155 Z" fill="#0f172a" opacity="0.28"/>
+              <path d="M56 54 Q46 96 54 128 L126 128 Q134 96 124 54 Z" fill="#181210"/>
+              <path d="M36 155 L50 114 Q90 100 130 114 L144 155 Z" fill="#881337"/>
+              <path d="M64 114 L90 144 L116 114 L106 155 L74 155 Z" fill="#f8fafc" opacity="0.92"/>
+              <circle cx="62" cy="82" r="6" fill="none" stroke="#facc15" stroke-width="2.2"/>
+              <circle cx="118" cy="82" r="6" fill="none" stroke="#facc15" stroke-width="2.2"/>
+              <rect x="79" y="88" width="22" height="26" rx="8" fill="#d49368"/>
+              <ellipse cx="90" cy="65" rx="23" ry="28" fill="url(#v6f-skin)"/>
+              <path d="M66 60 Q66 31 90 31 Q114 31 114 60 Q105 42 90 46 Q75 42 66 60 Z" fill="#171210"/>
+              <path d="M72 56 Q80 53 87 56 M93 56 Q100 53 108 56" stroke="#1e1510" stroke-width="2.2" fill="none"/>
+              <path d="M70 59 Q79 56 87 60 L85 69 Q76 71 71 67 Z" fill="#020617" stroke="#f472b6" stroke-width="1.6"/>
+              <path d="M93 60 Q101 56 110 59 L109 67 Q104 71 95 69 Z" fill="#020617" stroke="#f472b6" stroke-width="1.6"/>
+              <line x1="87" y1="62" x2="93" y2="62" stroke="#f472b6" stroke-width="1.8"/>
+              <path d="M83 80 Q90 85 97 80" stroke="#be123c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            </svg>
+            <span class="vice-tag female">LUCIA EDITION · FEMALE</span>
+          </div>
+          <div class="g-title">Female · Capt. Diya</div>
+          <div class="g-sub">Vice Neon crimson jacket, gold hoops &amp; long flowing ponytail</div>
+        </button>
+      </div>
+      <div class="avatar-form-row">
+        <label class="field-box">
+          <span>Character Name / Callsign</span>
+          <input type="text" id="avatar-name-input" maxlength="22" placeholder="Capt. Aryan" />
+        </label>
+        <div class="field-box">
+          <span>Starter Outfit</span>
+          <div class="outfit-pills" id="avatar-outfit-pills">
+            <button class="tab-btn active" data-outfit="casual">Street Casual</button>
+            <button class="tab-btn" data-outfit="captain">Airline Captain</button>
+            <button class="tab-btn" data-outfit="flightsuit">Tactical Pilot</button>
+            <button class="tab-btn" data-outfit="kurta">Hyderabadi Kurta</button>
+          </div>
+        </div>
+      </div>
+      <div class="avatar-start-actions">
+        <button class="action-btn gta-go" id="btn-start-foot-surya">🚶 Explore on Foot (Surya / Libra Colony)</button>
+        <button class="action-btn gta-alt" id="btn-start-foot-rgia">🛂 Walk Into RGIA Airport Check-In</button>
+        <button class="action-btn" id="btn-start-fly-now">✈️ Apply &amp; Continue Current Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Airport Check-In & Boarding Pass Modal -->
+  <div class="modal-backdrop" id="checkin-modal" hidden>
+    <div class="modal-card gta-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="ci-title">Airport Check-In &amp; Security</h2>
+          <p id="ci-sub">Select destination, drop baggage &amp; collect your Digital Boarding Pass (+50 Coins)</p>
+        </div>
+        <button class="modal-close" id="btn-close-checkin" aria-label="Close">✕</button>
+      </div>
+      <div class="checkin-grid">
+        <label class="field-box">
+          <span>Route Destination</span>
+          <select id="ci-route">
+            <option value="HYD RGIA (VOHS) → MUMBAI CSMIA (VABB)">Hyderabad RGIA → Mumbai CSMIA</option>
+            <option value="HYD RGIA (VOHS) → NADERGUL (VNDG)">Hyderabad RGIA → Nadergul Charter</option>
+            <option value="HYD RGIA (VOHS) → DUBAI INTL (OMDB)">Hyderabad RGIA → Dubai DXB</option>
+            <option value="HYD RGIA (VOHS) → NEW YORK (KLBR)">Hyderabad RGIA → New York Liberty</option>
+          </select>
+        </label>
+        <label class="field-box">
+          <span>Seat &amp; Class</span>
+          <select id="ci-seat">
+            <option value="1A · First Class Window">1A · First Class Window</option>
+            <option value="14A · Cabin Window">14A · Economy Window</option>
+            <option value="00 · Captain Cockpit">00 · Captain Cockpit</option>
+          </select>
+        </label>
+      </div>
+      <div class="boarding-pass" id="ci-pass-preview">
+        <div class="bp-top"><span>✈ BOARDING PASS · INDIGO / AIR INDIA PARTNER</span><span id="bp-code">CHECK IN BELOW</span></div>
+        <div class="bp-main">
+          <div><small>PASSENGER</small><strong id="bp-pax">—</strong></div>
+          <div><small>ROUTE</small><strong id="bp-route">Ready for Bag Drop</strong></div>
+          <div><small>SEAT / GATE</small><strong id="bp-seat">—</strong></div>
+        </div>
+      </div>
+      <div class="avatar-start-actions">
+        <button class="action-btn gta-go" id="btn-issue-pass">🛂 Complete Check-In (+50 Coins)</button>
+        <button class="action-btn" id="btn-walk-to-gate">🚶 Walk to Gate D1</button>
+        <button class="action-btn gta-alt" id="btn-board-flight">✈️ Board Aircraft at Gate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GTA Bag / Inventory / Outfit Locker Modal -->
+  <div class="modal-backdrop" id="inventory-modal" hidden>
+    <div class="modal-card wide gta-card">
+      <div class="modal-header">
+        <div>
+          <h2>Inventory, Gear &amp; Avatar Locker</h2>
+          <p>Use Hyderabadi Chai/Biryani stamina boosts, equip 3D Aviators/Backpack/Helmet, or customize Gender anytime.</p>
+        </div>
+        <div class="hangar-wallet">
+          <span class="career-pill gold" id="inv-coins">🪙 120</span>
+          <button class="tab-btn" id="btn-open-avatar-edit">Change Gender / Outfit</button>
+          <button class="modal-close" id="btn-close-inv" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="inv-grid" id="inv-grid"></div>
+    </div>
+  </div>
+
   <script src="./vendor/three.min.js"></script>
   <script src="./vendor/qrcode.min.js"></script>
   <script src="./js/sound.js"></script>
   <script src="./js/aircraft.js"></script>
   <script src="./js/india_scenery.js"></script>
+  <script src="./js/hyd_street_props.js"></script>
   <script src="./js/world.js"></script>
   <script src="./js/vehicles.js"></script>
   <script src="./js/living_world.js"></script>
   <script src="./js/missions.js"></script>
+  <script src="./js/player_gta.js"></script>
   <script src="./js/sim.js"></script>
 </body>
 </html>
